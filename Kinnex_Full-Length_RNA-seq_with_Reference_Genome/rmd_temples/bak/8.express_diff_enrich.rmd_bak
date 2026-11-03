@@ -1,0 +1,740 @@
+
+##  <font face="Arial">Quantitative Analysis</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">Quantification of both the genetic and transcriptomic data is the basis of differential gene expression analysis. Current gene expression quantification utilizes a read count matrix. However, reads count exhibits a positive correlation with three paramters: gene expression level, gene length and sequencing depth.  To eliminate technical bias caused by gene length and sequencing depth, normalization of gene expresssion is necessary. FPKM (Fragments Per Kilobase of transcript per Million mapped reads) is one of the commonly used normalization methods in gene expression analysis.</font>///ref3v2
+
+&emsp;&emsp;The quantification of gene expression at the gene level typically uses a simple read-counting model. The number of reads is directly proportional to the true expression level of the gene, as well as positively correlated with the gene's length and sequencing depth. Gene-level quantification analysis is carried out using IsoQuant, which converts read counts into TPM values. IsoQuant is a tool for the genome-based analysis of long RNA reads, which further performs quantification of annotated genes and isoforms. The results provide gene expression profiles for each sample at different expression levels.///ref3
+
+### <font face="Arial">NGS Reads Mapping</font>///ref3v2
+
+&emsp;&emsp;<font face="Arial">The NGS reads are aligned to the reference genome using the HISAT2 software, and the mapping statistics for each sample are displayed in the table below.</font>///ref3v2
+
+<p class='mark'><font face="Arial">Table 4.5.1 Comparison of sample and reference genomes</font></p>///ref3v2
+
+```{r}///ref3v2
+library(DT)///ref3v2
+data <- read.delim('file/Expression/genome_mapping_stat.xls',sep='\t',header=T)///ref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3v2
+```///ref3v2
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>///ref3v2
+- **<font face="Arial">Total reads</font>**: <font face="Arial">base number of raw data after filtering.</font>///ref3v2
+- **<font face="Arial">Total_mapping reads</font>**: <font face="Arial">the proportion of NGS reads mapped to the reference genome.</font>///ref3v2
+
+
+### <font face="Arial">Gene Expression Level Analysis</font>///ref3v2
+
+### <font face="Arial">Gene Expression Level Analysis</font>///ref3
+
+## Gene Expression Level Analysis///noref3v2
+
+### NGS Reads Mapping///noref3v2
+
+&emsp;&emsp;<font face="Arial">The quantification of gene expression at the gene level typically uses a simple reads counting model. The number of reads is not only directly proportional to the true expression level of the gene, but also positively correlated with the gene's length and sequencing depth. The gene-level quantification analysis is carried out using HTSeq, which converted the read count into FPKM values. The results conclude gene expression profiles in each sample with different expression levels.</font>///ref3v2
+
+&emsp;&emsp;<font face="Arial">The quantification of gene expression at the gene level typically uses a simple read-counting model. The number of reads is directly proportional to the true expression level of the gene, as well as positively correlated with the gene's length and sequencing depth. Gene-level quantification analysis is carried out using IsoQuant, which converts read counts into TPM values. IsoQuant is a tool for the genome-based analysis of long RNA reads, which further performs quantification of annotated genes and isoforms. The results provide gene expression profiles for each sample at different expression levels.</font>///ref3
+
+&emsp;&emsp;<font face="Arial"> CD-HIT software was used to remove redundancy from the corrected consensus sequence, and the obtained transcript was used as the reference sequence (ref) of the gene, and then the clean reads of each sample obtained by Illumina sequencing were compared to ref. In this process, we use the RSEM software[[@Li2011RSEM]](#reference),set the parameters of the comparison software bowtie2 in the RSEM software to end-to-end, sensitive mode, and other parameters are default parameters. The comparison statistics are shown in Table 4.6.1.1</font>///noref3v2
+
+<p class='mark'><font face="Arial">Table 4.6.1.1 Statistical analysis of gene quantities across different expression levels intervals</font></p>///noref3v2
+
+```{r}///noref3v2
+library(DT)///noref3v2
+data <- read.delim('file/Expression/Mapping_rate.xls',sep='\t',header=T)///noref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///noref3v2
+```///noref3v2
+
+- **<font face="Arial">Sample name</font>**: <font face="Arial">sample name</font>///noref3v2
+- **<font face="Arial">Total reads</font>**: <font face="Arial">base number of raw data after filtering(clean data).</font>///noref3v2
+- **<font face="Arial">Total mapped</font>**: <font face="Arial">the proportion of NGS reads mapped to the reference genome.///noref3v2
+
+&emsp;&emsp;<font face="Arial">Result file directory: *_Result_XXXX/07.Expression/Quantification</font>///noref3v2
+
+### Gene Expression Level Analysis
+
+***
+
+#### Gene Expression Level Statistics Table
+
+***
+
+&emsp;&emsp;<font face="Arial">The quantification of gene expression at the gene level typically uses a simple reads counting model. The number of reads is not only directly proportional to the true expression level of the gene, but also positively correlated with the gene's length and sequencing depth. The gene-level quantification analysis is carried out using RSEM, which converted the read count into FPKM values.</font>///noref3v2
+
+<p class='mark'><font face="Arial">Table 4.6.2.1 Statistical table of gene expression level</font></p>
+
+```{r}///noref3v2
+library(DT)///noref3v2
+data <- read.delim('file/Expression/merged.fpkm.xls',sep='\t',header=T)///noref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///noref3v2
+```///noref3v2
+
+```{r}///ref3v2
+library(DT)///ref3v2
+data <- read.delim('file/Expression/merged.fpkm.xls',sep='\t',header=T)///ref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3v2
+```///ref3v2
+
+```{r}///noref3
+library(DT)///noref3
+data <- read.delim('file/Expression/merged.tpm.xls',sep='\t',header=T)///noref3
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///noref3
+```///noref3
+
+```{r}///ref3
+library(DT)///ref3
+data <- read.delim('file/Expression/merged.tpm.xls',sep='\t',header=T)///ref3
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3
+```///ref3
+
+
+- **<font face="Arial">Gene_id</font>**: <font face="Arial">gene id</font>
+- **<font face="Arial">Sample</font>**: <font face="Arial">FPKM values corresponding to different samples</font>///noref3v2
+- **<font face="Arial">Sample</font>**: <font face="Arial">FPKM values corresponding to different samples</font>///ref3v2
+- **<font face="Arial">Sample</font>**: <font face="Arial">TPM values corresponding to different samples</font>///ref3
+- **<font face="Arial">Sample</font>**: <font face="Arial">TPM values corresponding to different samples</font>///noref3
+
+#### Gene Expression Level Comparison
+
+****
+
+&emsp;&emsp;<font face="Arial">The number of genes at different expression levels and the expression level of individual genes are statistically analyzed. Generally, different studies use various FPKM thresholds to determine whether a gene is expressed.</font>///noref3v2
+&emsp;&emsp;<font face="Arial">The number of genes at different expression levels and the expression level of individual genes are statistically analyzed. Generally, different studies use various FPKM thresholds to determine whether a gene is expressed.</font>///ref3v2
+&emsp;&emsp;<font face="Arial">The number of genes at different expression levels and the expression level of individual genes are statistically analyzed. Generally, different studies use various TPM thresholds to determine whether a gene is expressed.</font>///noref3
+&emsp;&emsp;<font face="Arial">The number of genes at different expression levels and the expression level of individual genes are statistically analyzed. Generally, different studies use various TPM thresholds to determine whether a gene is expressed.</font>///ref3
+
+<p class='mark'><font face="Arial">Table 3.6.2.2 Statistical analysis of gene quantities across different expression levels intervals</font></p>
+
+```{r}///noref3v2
+library(DT)///noref3v2
+data <- read.delim('file/Expression/FPKM_interval.xls',sep='\t',header=T)///noref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///noref3v2
+```///noref3v2
+
+```{r}///ref3v2
+library(DT)///ref3v2
+data <- read.delim('file/Expression/FPKM_interval.xls',sep='\t',header=T)///ref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3v2
+```///ref3v2
+
+```{r}///noref3
+library(DT)///noref3
+data <- read.delim('file/Expression/TPM_interval.xls',sep='\t',header=T)///noref3
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///noref3
+```///noref3
+
+```{r}///ref3
+library(DT)///ref3
+data <- read.delim('file/Expression/TPM_interval.xls',sep='\t',header=T)///ref3
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3
+```///ref3
+
+- **<font face="Arial">FPKM_interval</font>**: <font face="Arial">the range of FPKM values.</font>///noref3v2
+- **<font face="Arial">FPKM_interval</font>**: <font face="Arial">the range of FPKM values.</font>///ref3v2
+- **<font face="Arial">TPM_interval</font>**: <font face="Arial">the range of TPM values.</font>///noref3
+- **<font face="Arial">TPM_interval</font>**: <font face="Arial">the range of TPM values.</font>///ref3
+
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the range of FPKM values corresponding to different samples, along with the number of reads and their respective percentages.</font>///noref3v2
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the range of FPKM values corresponding to different samples, along with the number of reads and their respective percentages.</font>///ref3v2
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the range of TPM values corresponding to different samples, along with the number of reads and their respective percentages.</font>///noref3
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the range of TPM values corresponding to different samples, along with the number of reads and their respective percentages.</font>///ref3
+
+
+```{r}///noref3v2
+library(slickR)///noref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_interval.bar.png",full.names=TRUE))///noref3v2
+slickR(obj=state_plots,slideId='FPKM_interval',height=450,width='95%') + settings(dots=F)///noref3v2
+```///noref3v2
+
+```{r}///ref3v2
+library(slickR)///ref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_interval.bar.png",full.names=TRUE))///ref3v2
+slickR(obj=state_plots,slideId='FPKM_interval',height=450,width='95%') + settings(dots=F)///ref3v2
+```///ref3v2
+
+```{r}///noref3
+library(slickR)///noref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_interval.bar.png",full.names=TRUE))///noref3
+slickR(obj=state_plots,slideId='TPM_interval',height=450,width='95%') + settings(dots=F)///noref3
+```///noref3
+
+```{r}///noref3
+library(slickR)///noref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_interval.bar.png",full.names=TRUE))///noref3
+slickR(obj=state_plots,slideId='TPM_interval',height=450,width='95%') + settings(dots=F)///noref3
+```///noref3
+
+
+<p class='mark'><font face="Arial">Figure 4.6.2 The gene count statistics across various levels of expression</font></p>
+
+&emsp;&emsp;<font face="Arial">Gene expression levels among different samples (experimental conditions) are compared using density distributions and box plots of FPKM values for all genes. For replicated samples under the same experimental condition, the final FPKM is calculated as the mean of all replicates' data.</font>///ref3v2
+&emsp;&emsp;<font face="Arial">Gene expression levels among different samples (experimental conditions) are compared using density distributions and box plots of FPKM values for all genes. For replicated samples under the same experimental condition, the final FPKM is calculated as the mean of all replicates' data.</font>///noref3v2
+&emsp;&emsp;<font face="Arial">Gene expression levels among different samples (experimental conditions) are compared using density distributions and box plots of TPM values for all genes. For replicated samples under the same experimental condition, the final TPM is calculated as the mean of all replicates' data.</font>///ref3
+&emsp;&emsp;<font face="Arial">Gene expression levels among different samples (experimental conditions) are compared using density distributions and box plots of TPM values for all genes. For replicated samples under the same experimental condition, the final TPM is calculated as the mean of all replicates' data.</font>///noref3
+
+```{r}///noref3v2
+library(slickR)///noref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_density_distribution.png",full.names=TRUE))///noref3v2
+slickR(obj=state_plots,slideId='FPKM_density_distribution',height=450,width='95%') + settings(dots=F)///noref3v2
+```///noref3v2
+
+```{r}///ref3v2
+library(slickR)///ref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_density_distribution.png",full.names=TRUE))///ref3v2
+slickR(obj=state_plots,slideId='FPKM_density_distribution',height=450,width='95%') + settings(dots=F)///ref3v2
+```///ref3v2
+
+```{r}///noref3
+library(slickR)///noref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_density_distribution.png",full.names=TRUE))///noref3
+slickR(obj=state_plots,slideId='TPM_density_distribution',height=450,width='95%') + settings(dots=F)///noref3
+```///noref3
+
+```{r}///ref3
+library(slickR)///ref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_density_distribution.png",full.names=TRUE))///ref3
+slickR(obj=state_plots,slideId='TPM_density_distribution',height=450,width='95%') + settings(dots=F)///ref3
+```///ref3
+
+<p class='mark'><font face="Arial">Figure 4.6.3.1.1 The comparative gene expression at sample level</font></p>
+<p class='mark'><font face="Arial">Note: The distribution of FPKM density is presented, with the x-axis denoting log10(FPKM) and the y-axis representing gene density.</font></p>///noref3v2
+<p class='mark'><font face="Arial">Note: The distribution of FPKM density is presented, with the x-axis denoting log10(FPKM) and the y-axis representing gene density.</font></p>///ref3v2
+<p class='mark'><font face="Arial">Note: The distribution of TPM density is presented, with the x-axis denoting log10(TPM) and the y-axis representing gene density.</font></p>///noref3
+<p class='mark'><font face="Arial">Note: The distribution of TPM density is presented, with the x-axis denoting log10(TPM) and the y-axis representing gene density.</font></p>///ref3
+
+
+```{r}///noref3v2
+library(slickR)///noref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_boxplot.png",full.names=TRUE))///noref3v2
+slickR(obj=state_plots,slideId='FPKM_boxplot',height=450,width='95%') + settings(dots=F)///noref3v2
+```///noref3v2
+
+```{r}///ref3v2
+library(slickR)///ref3v2
+state_plots <-  paste0(list.files("file/Expression/","*FPKM_boxplot.png",full.names=TRUE))///ref3v2
+slickR(obj=state_plots,slideId='FPKM_boxplot',height=450,width='95%') + settings(dots=F)///ref3v2
+```///ref3v2
+
+```{r}///noref3
+library(slickR)///noref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_boxplot.png",full.names=TRUE))///noref3
+slickR(obj=state_plots,slideId='TPM_boxplot',height=450,width='95%') + settings(dots=F)///noref3
+```///noref3
+
+```{r}///ref3
+library(slickR)///ref3
+state_plots <-  paste0(list.files("file/Expression/","*TPM_boxplot.png",full.names=TRUE))///noref3slickR(obj=state_plots,slideId='TPM_boxplot',height=450,width='95%') + settings(dots=F)///ref3
+```///ref3
+
+<p class='mark'><font face="Arial">Figure 4.6.3.1.2 Comparative analysis of gene expression levels under distinct experimental conditions</font></p>
+<p class='mark'><font face="Arial">Note: The graph depicts box plots of FPKM values, with the x-axis representing the sample names and the y-axis indicating log10(FPKM+1). Each box plot corresponds to five statistical measures (from top to bottom: maximum value, upper quartile, median, lower quartile, and minimum value).</font></p>///noref3v2
+<p class='mark'><font face="Arial">Note: The graph depicts box plots of FPKM values, with the x-axis representing the sample names and the y-axis indicating log10(FPKM+1). Each box plot corresponds to five statistical measures (from top to bottom: maximum value, upper quartile, median, lower quartile, and minimum value).</font></p>///ref3v2
+<p class='mark'><font face="Arial">Note: The graph depicts box plots of TPM values, with the x-axis representing the sample names and the y-axis indicating log10(TPM+1). Each box plot corresponds to five statistical measures (from top to bottom: maximum value, upper quartile, median, lower quartile, and minimum value).</font></p>///noref3
+<p class='mark'><font face="Arial">Note: The graph depicts box plots of TPM values, with the x-axis representing the sample names and the y-axis indicating log10(TPM+1). Each box plot corresponds to five statistical measures (from top to bottom: maximum value, upper quartile, median, lower quartile, and minimum value).</font></p>///ref3
+
+
+#### <font face="Arial">Correlation Analysis of Gene Expression</font>///cor
+
+***///cor
+
+&emsp;&emsp;<font face="Arial">The correlation of gene expression levels in samples is a crucial indicator of the reliability of experiments and the rationality of sample selection. Pearson correlation coefficient (ratio between the covariance of two variables and the product of their standard deviations) closer to 1 indicates a more similar expression pattern among samples. The correlation coefficients of samples within and between groups are calculated based on the FPKM values of all genes in each sample, and are visualized as a heatmap, providing an intuitive display of inter-group sample differences and intra-group sample replicates. Higher correlation coefficients between samples indicate a closer resemblance in their gene expression patterns. The sample correlation heatmap is shown in the figure below.</font>///noref3v2cor
+
+&emsp;&emsp;<font face="Arial">The correlation of gene expression levels in samples is a crucial indicator of the reliability of experiments and the rationality of sample selection. Pearson correlation coefficient (ratio between the covariance of two variables and the product of their standard deviations) closer to 1 indicates a more similar expression pattern among samples. The correlation coefficients of samples within and between groups are calculated based on the FPKM values of all genes in each sample, and are visualized as a heatmap, providing an intuitive display of inter-group sample differences and intra-group sample replicates. Higher correlation coefficients between samples indicate a closer resemblance in their gene expression patterns. The sample correlation heatmap is shown in the figure below.</font>///ref3v2cor
+
+&emsp;&emsp;<font face="Arial">The correlation of gene expression levels in samples is a crucial indicator of the reliability of experiments and the rationality of sample selection. Pearson correlation coefficient (ratio between the covariance of two variables and the product of their standard deviations) closer to 1 indicates a more similar expression pattern among samples. The correlation coefficients of samples within and between groups are calculated based on the TPM values of all genes in each sample, and are visualized as a heatmap, providing an intuitive display of inter-group sample differences and intra-group sample replicates. Higher correlation coefficients between samples indicate a closer resemblance in their gene expression patterns. The sample correlation heatmap is shown in the figure below.</font>///noref3cor
+
+&emsp;&emsp;<font face="Arial">The correlation of gene expression levels in samples is a crucial indicator of the reliability of experiments and the rationality of sample selection. Pearson correlation coefficient (ratio between the covariance of two variables and the product of their standard deviations) closer to 1 indicates a more similar expression pattern among samples. The correlation coefficients of samples within and between groups are calculated based on the TPM values of all genes in each sample, and are visualized as a heatmap, providing an intuitive display of inter-group sample differences and intra-group sample replicates. Higher correlation coefficients between samples indicate a closer resemblance in their gene expression patterns. The sample correlation heatmap is shown in the figure below.</font>///ref3cor
+
+```{r}///cor
+library(slickR)///cor
+state_plots <-  paste0(list.files("file/Expression/","*cor_pearson.png",full.names=TRUE))///cor
+slickR(obj=state_plots,slideId='cor_pearson',height=450,width='95%') + settings(dots=F)///cor
+```///cor
+
+<p class='mark'><font face="Arial">Figure 4.5.2.2 Analysis of gene expression correlation</font></p>///cor
+
+<p class='mark'><font face="Arial">Note: A heatmap depicting the Pearson correlation coefficients between samples, where values approaching 1 indicate stronger correlations.</font></p>///cor
+
+### <font face="Arial">Transcript Expression Level Analysis</font>///ref3v2
+### <font face="Arial">Transcript Expression Level Analysis</font>///ref3
+
+&emsp;&emsp;<font face="Arial">Upon conducting quantitative analysis of the transcriptome sequences aligned to the reference genome, the FPKM for transcripts in each sample is as follows:</font>///ref3v2
+&emsp;&emsp;<font face="Arial">Upon conducting quantitative analysis of the transcriptome sequences aligned to the reference genome, the TPM for transcripts in each sample is as follows:</font>///ref3
+
+<p class='mark'><font face="Arial">Table 4.5.3 Transcript quantification statistics</font></p>///ref3v2
+<p class='mark'><font face="Arial">Table 4.5.3 Transcript quantification statistics</font></p>///ref3
+
+```{r}///ref3v2
+library(DT)///ref3v2
+data <- read.delim('file/Expression/isoform_merge_fpkm.xls',sep='\t',header=T)///ref3v2
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3v2
+```///ref3v2
+
+```{r}///ref3
+library(DT)///ref3
+data <- read.delim('file/Expression/trans_merge_tpm.xls',sep='\t',header=T)///ref
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3
+```///ref3
+
+- **<font face="Arial">transcript_id</font>**: <font face="Arial">transcript ID.</font>///ref3v2
+- **<font face="Arial">transcript_id</font>**: <font face="Arial">transcript ID.</font>///ref3
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the FPKM values corresponding to different samples.</font>///ref3v2
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the TPM values corresponding to different samples.</font>///ref3
+
+#### Transcript Expression Level Comparison///ref3
+
+***///ref3
+
+&emsp;&emsp;To assess transcript expression, studies typically use TPM (Transcripts Per Million) thresholds to determine whether a transcript is considered "expressed." Different publications may apply varying TPM cutoffs (eg:TPM ≥ 1, TPM ≥ 0.1, or TPM ≥ 0.5) based on experimental sensitivity and biological relevance.///ref3
+
+<p class='mark'>Table 3.6.2.2 Transcript Counts by Expression Level Intervals</p>///ref3
+
+```{r}///ref3
+library(DT)///ref3
+data <- read.delim('file/Expression/trans_TPM_interval.xls',sep='\t',header=T)///ref3
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3
+```///ref3
+
+- **<font face="Arial">TPM_interval</font>**：The range of TPM values///ref3
+- **<font face="Arial">Sample\*</font>**：The number of reads in different samples corresponding to TPM value ranges and their respective percentage contribution///ref3
+
+&emsp;&emsp;The statistical chart of the number of transcripts within the same expression level range is shown below:///ref3
+
+```{r}///ref3
+library(slickR)///ref3
+state_plots <-  paste0(list.files("file/Expression/","trans_TPM_interval.bar.png",full.names=TRUE))///ref3
+slickR(obj=state_plots,slideId='TPM_interval',height=450,width='95%') + settings(dots=F)///ref3
+
+```///ref3
+
+<p class='mark'>Figure 3.5.2.1</font>Histogram depicting the distribution of transcript counts across identical expression level intervals</p>///ref3
+
+&emsp;&emsp;This method uses the TPM density distribution chart and box plot for all transcripts to compare expression levels under different experimental conditions. For replicate samples under the same experimental condition, the final TPM is the mean of all replicate data.///ref3
+
+```{r}///ref3
+library(slickR)///ref3
+state_plots <-  paste0(list.files("file/Expression/","trans_TPM_density_distribution.png",full.names=TRUE))///ref3
+
+slickR(obj=state_plots,slideId='TPM_density_distribution',height=450,width='95%') + settings(dots=F)///ref3
+
+```///ref3
+
+<p class='mark'>Figure 3.5.2.2 Comparison chart of transcript expression levels under different experimental conditions</p>///ref3
+<p class='mark'>Explanation: The distribution of TPM density, where the x-axis represents log10(TPM+1), and the y-axis represents transcript density. TPM stands for Fragment Per Kilobase of transcript per Million mapped reads.</p>///ref3
+
+```{r}///ref3
+library(slickR)///ref3
+state_plots <-  paste0(list.files("file/Expression/","trans_TPM_boxplot.png",full.names=TRUE))///ref3
+slickR(obj=state_plots,slideId='TPM_boxplot',height=450,width='95%') + settings(dots=F)///ref3
+
+```///ref3
+
+<p class='mark'>Figure 3.5.2.2 Comparison chart of transcript expression levels under different experimental conditions</p>///ref3
+
+<p class='mark'>Explanation: TPM box plot. The horizontal axis shows the sample names, while the vertical axis shows log10(TPM+1). Each box plot represents these five statistical measures: maximum, top quartile, median, bottom quartile, and minimum. The log transformation helps in normalizing the data for better comparison.</p>///ref3
+
+
+## <font face="Arial">Differential Gene Expression Analysis</font>///DE
+
+***///DE
+
+&emsp;&emsp;<font face="Arial">The input data for differential transcript expression analysis is the read count data obtained from transcript expression level analysis. The analysis is mainly divided into three parts:</font>///DE
+
+1.<font face="Arial">Normize the read count data;</font>///DE
+2.<font face="Arial">Calculate the probability of hypothesis testing (p-value) based on the model;</font>///DE
+3.<font face="Arial"> Perform multiple hypothesis testing correction to obtain the False Discovery Rate (FDR) value.</font>///DE
+
+|Type|Software method|Normalization|P-value|FDR Calculation Method|Differentially expressed transcript Selection Criteria|///DE
+|---------|:-------------:|:----------:|:----------:|:-----------:|:---------------|///DE
+|Biological replicates|DESeq2(Anders et al, 2014)|DESeq|Negative Binomial Distribution|BH|\|log2(FoldChange)\| > 0 & padj < 0.05|///DE
+|No biological replicates|DEGseq(Wang et al, 2010)|TMM|Poisson Distribution|BH|\|log2(FoldChange)\| > 1 & padj < 0.005|///DE
+|            |                        |   |        |  |                                       |///DE
+
+### <font face="Arial">Result of Differential Gene Expression Analysis</font>///DE
+
+<p class='mark'><font face="Arial">Table 4.7.1 List of differentially expressed genes</font></p>///DE
+
+```{r}///DE
+library(DT)///DE
+data <- read.delim('file/Expression/temple.DEG.xls',sep='\t',header=T)///DE
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///DE
+```///DE
+
+- **<font face="Arial">gene_id</font>**: <font face="Arial">gene ID.</font>///DE
+- **<font face="Arial">Sample1_readcount</font>**: <font face="Arial">the corrected read count values for sample 1.</font>///DE
+- **<font face="Arial">Sample2_readcount</font>**: <font face="Arial">the corrected read count values for sample 2.</font>///DE
+- **<font face="Arial">Log2(FoldChange)</font>**: the ratio of gene expression level between the treatment group and the control group is processed by the shrinkage model of the differential analysis software, and finally the logarithm is taken with 2 as the base.</font>///DE
+- **<font face="Arial">p_value</font>**: <font face="Arial">p-value in WaldTest.</font>///DE
+- **<font face="Arial">q_value</font>**: <font face="Arial">the corrected pvalue of multiple hypothesis test.</font>///DE
+
+#### <font face="Arial">Volcano Plot///DE
+
+&emsp;&emsp;<font face="Arial">The volcano map can visually display the distribution of differentially expressed genes in both treatment and control samples, as shown in the following figure.</font>///DE
+```{r echo=FALSE}///ref3DE
+library(stringr)///ref3DE
+library(bsselectR)///ref3DE
+
+state_plots <- paste0(list.files("file/Expression/gene/","*.Volcanoplot.png",full.names=TRUE))///ref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression/gene/"=""))///ref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3DE
+```///ref3DE
+
+```{r echo=FALSE}///noref3DE
+library(stringr)///noref3DE
+library(bsselectR)///noref3DE
+
+state_plots <- paste0(list.files("file/Expression/","*.Volcanoplot.png",full.names=TRUE))///noref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression/"=""))///noref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///noref3DE
+```///noref3DE
+
+```{r echo=FALSE}///noref3v2DE
+library(stringr)///noref3v2DE
+library(bsselectR)///noref3v2DE
+
+state_plots <- paste0(list.files("file/Expression/","*.Volcanoplot.png",full.names=TRUE))///noref3v2DE
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression/"=""))///noref3v2DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///noref3v2DE
+```///noref3v2DE
+
+```{r echo=FALSE}///ref3v2DE
+library(stringr)///ref3v2DE
+library(bsselectR)///ref3v2DE
+
+state_plots <- paste0(list.files("file/Expression/","*.Volcanoplot.png",full.names=TRUE))///ref3v2DE
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression//"=""))///ref3v2DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3v2DE
+```///ref3v2DE
+
+<p class="mark"><font face="Arial">Figure 4.6.1.1 Volcano plot of differentially expressed genes</font></p>///DE
+
+<p class="mark"><font face="Arial">Note: The x-axis represents the log2FoldChange values, reflecting the fold change in gene expression among different samples. The y-axis represents significance level (-log10padj), reflecting the statistical significance of the difference in gene expression levels.</font></p>///DE
+
+
+#### <font face="Arial">Venn Diagram</font>///DE
+### Venn Diagram///DE
+
+&emsp;&emsp;<font face="Arial">The Venn diagram is utilized to visually demonstrate the intersection of differentially expressed genes across different comparative combinations. It facilitates the identification of differentially expressed genes that are either unique to specific comparative combinations or shared among them. In the event of a single differential comparison, the default depiction in the Venn diagram illustrates the co-expressed genes between the treatment and control groups. The total number of differentially expressed genes for a specific comparative combination is represented by the sum of all numbers within the circles in the Venn diagram. The overlapping areas indicate the number of differentially expressed genes shared between the combinations, as depicted in the figure below.</font>///DE
+
+```{r echo=FALSE}///ref3DE
+library(stringr)///ref3DE
+library(bsselectR)///ref3DE
+
+state_plots <- paste0(list.files("file/Expression/gene/","*Venn_diagram.png",full.names=TRUE))///ref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression/gene/"=""))///ref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3DE
+```///ref3DE
+
+```{r echo=FALSE}///noref3DE
+library(stringr)///noref3DE
+library(bsselectR)///noref3DE
+
+state_plots <- paste0(list.files("file/Expression/","*Venn_diagram.png",full.names=TRUE))///noref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression/"=""))///noref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///noref3DE
+```///noref3DE
+
+```{r echo=FALSE}///noref3v2DE
+library(stringr)///noref3v2DE
+library(bsselectR)///noref3v2DE
+
+state_plots <- paste0(list.files("file/Expression/","*Venn_diagram.png",full.names=TRUE))///noref3v2DE
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression/"=""))///noref3v2DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///noref3v2DE
+```///noref3v2DE
+
+```{r echo=FALSE}///ref3v2DE
+library(stringr)///ref3v2DE
+library(bsselectR)///ref3v2DE
+
+state_plots <- paste0(list.files("file/Expression/","*Venn_diagram.png",full.names=TRUE))///ref3v2DE
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression//"=""))///ref3v2DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3v2DE
+```///ref3v2DE
+
+
+<p class="mark"><font face="Arial">Figure 4.6.1.2 Venn diagram illustrating differentially expressed genes</font></p>///DE
+
+<p class="mark"><font face="Arial">Note: The distinct colors denote various comparative combinations.</font></p>///DE
+
+#### <font face="Arial">Cluster Analysis</font>///Hcluster
+
+***///Hcluster
+
+&emsp;&emsp;<font face="Arial">By categorizing genes with comparable expression patterns, it becomes feasible to deduce the roles of unannotated genes or uncover novel functions of known genes. Hierarchical clustering analysis is conducted utilizing the FPKM values of differentially expressed genes under different experimental conditions. Unique colored clusters signify diverse grouping information, where genes within the same cluster demonstrate analogous expression patterns and conceivably share similar functionalities or engage in the same biological processes.</font>///noref3v2Hcluster
+&emsp;&emsp;<font face="Arial">By categorizing genes with comparable expression patterns, it becomes feasible to deduce the roles of unannotated genes or uncover novel functions of known genes. Hierarchical clustering analysis is conducted utilizing the FPKM values of differentially expressed genes under different experimental conditions. Unique colored clusters signify diverse grouping information, where genes within the same cluster demonstrate analogous expression patterns and conceivably share similar functionalities or engage in the same biological processes.</font>///ref3v2Hcluster
+&emsp;&emsp;<font face="Arial">By categorizing genes with comparable expression patterns, it becomes feasible to deduce the roles of unannotated genes or uncover novel functions of known genes. Hierarchical clustering analysis is conducted utilizing the TPM values of differentially expressed genes under different experimental conditions. Unique colored clusters signify diverse grouping information, where genes within the same cluster demonstrate analogous expression patterns and conceivably share similar functionalities or engage in the same biological processes.</font>///noref3Hcluster
+&emsp;&emsp;<font face="Arial">By categorizing genes with comparable expression patterns, it becomes feasible to deduce the roles of unannotated genes or uncover novel functions of known genes. Hierarchical clustering analysis is conducted utilizing the TPM values of differentially expressed genes under different experimental conditions. Unique colored clusters signify diverse grouping information, where genes within the same cluster demonstrate analogous expression patterns and conceivably share similar functionalities or engage in the same biological processes.</font>///ref3Hcluster
+
+&emsp;&emsp;<font face="Arial">In a heatmap, genes or samples with similar expression patterns are clustered together. The color in each square does not reflect gene expression values, but rather the normalized values but rather the normalized gene expression values (log10(FPKM+1)). Therefore, the colors in the heatmap can only be used for horizontal comparisons (the expression of the same gene in different samples) and not for vertical comparisons (the expression of different genes in the same sample). The final report displays the intra-sample clustering, as shown in the specific figure below (this figure is generated when the number of differentially expressed genes is less than 50,000，this figure is not generated when the differentially expressed genes exceed 50,000.).</font>///noref3v2Hcluster
+&emsp;&emsp;<font face="Arial">In a heatmap, genes or samples with similar expression patterns are clustered together. The color in each square does not reflect gene expression values, but rather the normalized values but rather the normalized gene expression values (log10(FPKM+1)). Therefore, the colors in the heatmap can only be used for horizontal comparisons (the expression of the same gene in different samples) and not for vertical comparisons (the expression of different genes in the same sample). The final report displays the intra-sample clustering, as shown in the specific figure below (this figure is generated when the number of differentially expressed genes is less than 50,000，this figure is not generated when the differentially expressed genes exceed 50,000.).</font>///ref3v2Hcluster
+&emsp;&emsp;<font face="Arial">In a heatmap, genes or samples with similar expression patterns are clustered together. The color in each square does not reflect gene expression values, but rather the normalized values but rather the normalized gene expression values (log10(TPM+1)). Therefore, the colors in the heatmap can only be used for horizontal comparisons (the expression of the same gene in different samples) and not for vertical comparisons (the expression of different genes in the same sample). The final report displays the intra-sample clustering, as shown in the specific figure below (this figure is generated when the number of differentially expressed genes is less than 50,000，this figure is not generated when the differentially expressed genes exceed 50,000.).</font>///noref3Hcluster
+&emsp;&emsp;<font face="Arial">In a heatmap, genes or samples with similar expression patterns are clustered together. The color in each square does not reflect gene expression values, but rather the normalized values but rather the normalized gene expression values (log10(TPM+1)). Therefore, the colors in the heatmap can only be used for horizontal comparisons (the expression of the same gene in different samples) and not for vertical comparisons (the expression of different genes in the same sample). The final report displays the intra-sample clustering, as shown in the specific figure below (this figure is generated when the number of differentially expressed genes is less than 50,000，this figure is not generated when the differentially expressed genes exceed 50,000.).</font>///ref3Hcluster
+
+<img class="normal" src="file/Expression/DEG_Hcluster_heatmap.png">///Hcluster
+
+
+<p class="mark"><font face="Arial">Figure 4.7.4.1 Hierarchical clustering of overall FPKM</font></p>///noref3v2Hcluster
+<p class="mark"><font face="Arial">Figure 4.7.4.1 Hierarchical clustering of overall FPKM</font></p>///ref3v2Hcluster
+<p class="mark"><font face="Arial">Figure 4.7.4.1 Hierarchical clustering of overall TPM</font></p>///noref3Hcluster
+<p class="mark"><font face="Arial">Figure 4.7.4.1 Hierarchical clustering of overall TPM</font></p>///ref3Hcluster
+
+<p class='mark'><font face="Arial">Note: The log10(FPKM+1) values are normalized and scaled, followed by clustering. Genes with high expression level are denoted in red and those with low expression level in blue. The color spectrum from red to blue signifies the descending order of log10(FPKM+1) values.</font></p>///noref3v2Hcluster
+<p class='mark'><font face="Arial">Note: The log10(FPKM+1) values are normalized and scaled, followed by clustering. Genes with high expression level are denoted in red and those with low expression level in blue. The color spectrum from red to blue signifies the descending order of log10(FPKM+1) values.</font></p>///ref3v2Hcluster
+<p class='mark'><font face="Arial">Note: The log10(TPM+1) values are normalized and scaled, followed by clustering. Genes with high expression level are denoted in red and those with low expression level in blue. The color spectrum from red to blue signifies the descending order of log10(TPM+1) values.</font></p>///noref3Hcluster
+<p class='mark'><font face="Arial">Note: The log10(TPM+1) values are normalized and scaled, followed by clustering. Genes with high expression level are denoted in red and those with low expression level in blue. The color spectrum from red to blue signifies the descending order of log10(TPM+1) values.</font></p>///ref3Hcluster
+
+&emsp;&emsp;<font face="Arial">In addition to conducting hierarchical clustering analysis of differentially expressed genes expression at the FPKM level, the relative expression levels of differentially expressed genes (log2(ratios)) are clustered using three methods: H-cluster, K-means, and SOM. Each clustering algorithm delineated the differentially expressed genes into distinct clusters, within which genes exhibited similar trends in expression levels under different treatment conditions. The clustering results for these clusters are as follows: (This figure is generated for differentially expressed gene numbers less than 25000).</font>///noref3v2Hcluster
+&emsp;&emsp;<font face="Arial">In addition to conducting hierarchical clustering analysis of differentially expressed genes expression at the FPKM level, the relative expression levels of differentially expressed genes (log2(ratios)) are clustered using three methods: H-cluster, K-means, and SOM. Each clustering algorithm delineated the differentially expressed genes into distinct clusters, within which genes exhibited similar trends in expression levels under different treatment conditions. The clustering results for these clusters are as follows: (This figure is generated for differentially expressed gene numbers less than 25000).</font>///ref3v2Hcluster
+&emsp;&emsp;<font face="Arial">In addition to conducting hierarchical clustering analysis of differentially expressed genes expression at the TPM level, the relative expression levels of differentially expressed genes (log2(ratios)) are clustered using three methods: H-cluster, K-means, and SOM. Each clustering algorithm delineated the differentially expressed genes into distinct clusters, within which genes exhibited similar trends in expression levels under different treatment conditions. The clustering results for these clusters are as follows: (This figure is generated for differentially expressed gene numbers less than 25000).</font>///noref3Hcluster
+&emsp;&emsp;<font face="Arial">In addition to conducting hierarchical clustering analysis of differentially expressed genes expression at the TPM level, the relative expression levels of differentially expressed genes (log2(ratios)) are clustered using three methods: H-cluster, K-means, and SOM. Each clustering algorithm delineated the differentially expressed genes into distinct clusters, within which genes exhibited similar trends in expression levels under different treatment conditions. The clustering results for these clusters are as follows: (This figure is generated for differentially expressed gene numbers less than 25000).</font>///ref3Hcluster
+
+<img class="normal" src="file/Expression/DEG_subclass.png">///subclass
+
+<p class="mark"><font face="Arial">Figure 4.7.4.2 The clustering results</font></p>///subclass
+
+<p class='mark'><font face="Arial">Note: The line graph of log2(ratios) depicts the relative expression levels of genes within each cluster under different experimental conditions (with the expression level of the first sample as the reference, indicated by the red line). The grey lines in each subgraph represent the genes within a cluster, while the blue line represents the average relative expression levels of all genes within that cluster under different experimental conditions. The x-axis denotes the experimental conditions, and the y-axis represents the relative expression levels.</font>///subclass
+
+### <font face="Arial">Differentially Expressed Transcripts Analysis</font>///ref3v2DE
+### <font face="Arial">Differentially Expressed Transcripts Analysis</font>///ref3DE
+
+***///ref3v2DE
+***///ref3DE
+
+&emsp;&emsp;<font face="Arial">The analysis of differentially expressed transcripts is conducted using the Cuffdiff software. From a statistical perspective, the transcripts from different samples are subjected to differential analysis. The results of the differential transcript analysis are presented in the table below:</font>///ref3v2DE
+&emsp;&emsp;The analysis of differential transcript expression is similar to differential gene analysis. The results for the differential transcripts are presented in the following table:///ref3DE
+
+<p class='mark'><font face="Arial">Table 4.6.2 List of differentially expressed transcripts</font></p>///ref3v2DE
+<p class='mark'><font face="Arial">Table 4.6.2 List of differentially expressed transcripts</font></p>///ref3DE
+
+```{r}///ref3v2DE
+library(DT)///ref3v2DE
+data <- read.delim('file/Expression/isoform_exp.diff.xls',sep='\t',header=T)///ref3v2DE
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3v2DE
+```///ref3v2DE
+
+- **<font face="Arial">transcript_id</font>**: <font face="Arial"><font face="Arial">transcript ID.</font>///ref3v2DE
+- **<font face="Arial">gene_id</font>**: <font face="Arial"><font face="Arial">gene ID.</font>///ref3v2DE
+- **<font face="Arial">locus</font>**: <font face="Arial"><font face="Arial">the location of the transcript on the chromosome.</font>///ref3v2DE
+- **<font face="Arial">sample\*</font>**: <font face="Arial"><font face="Arial">sample name.</font>///ref3v2DE
+- **<font face="Arial">value\*</font>**: <font face="Arial"><font face="Arial"> the mean FPKM values of the samples.</font>///ref3v2DE
+- **<font face="Arial">Log2(FoldChange)</font>**: <font face="Arial"><font face="Arial">the logarithm to the base 2 of the fold change values is calculated.</font>///ref3v2DE
+- **<font face="Arial">p_value</font>**: <font face="Arial"><font face="Arial">the p-value of the significance test.</font>///ref3v2DE
+- **<font face="Arial">q_value</font>**: <font face="Arial"><font face="Arial">the corrected p-values from the multiple hypothesis testing are used to determine the significance of differential transcript expression, with a threshold set at q-value < 0.05. A smaller q-value indicates a more pronounced difference in transcript expression.</font>///ref3v2DE
+- **<font face="Arial">Significant</font>**: <font face="Arial">the level of significance.</font>///ref3v2DE
+
+```{r}///ref3DE
+library(DT)///ref3DE
+data <- read.delim('file/Expression/temple.DET.xls',sep='\t',header=T)///ref3DE
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///ref3DE
+```///ref3DE
+
+- **<font face="Arial">trans_id</font>**：transcript id///ref3DE
+- **<font face="Arial">Sample1_readcount</font>**：The corrected read count value for Sample 1///ref3DE
+- **<font face="Arial">Sample2_readcount</font>**：The corrected read count value for Sample 2///ref3DE
+- **<font face="Arial">Log2(FoldChange)</font>**：The fold change values are expressed as the logarithm of base 2.///ref3DE
+- **<font face="Arial">p_value</font>**：The p-value associated with the hypothesis test///ref3DE
+- **<font face="Arial">q_value</font>**：Corrected p-values from multiple testing correction. Smaller values indicate a more significant difference in gene expression.///ref3DE
+
+#### Differentially expressed transcript screening///ref3DE
+
+***///ref3DE
+
+&emsp;&emsp;Volcano plots can visually display the distribution of differentially expressed genes for each comparison, as shown below. The horizontal axis represents the fold change in gene expression between the treatment and control groups (log2FoldChange). The vertical axis indicates the statistical significance of gene expression differences (-log10padj or -log10pvalue). Upregulated genes (higher expression after treatment) are represented by red dots, and downregulated genes (lower expression after treatment) are represented by blue dots. The results are depicted below.///ref3DE
+
+```{r echo=FALSE}///ref3DE
+library(stringr)///ref3DE
+library(bsselectR)///ref3DE
+
+state_plots <- paste0(list.files("file/Expression/trans/","*.Volcanoplot.png",full.names=TRUE))///ref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression/trans//"=""))///ref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3DE
+```///ref3DE
+
+<p class="mark">Figure 3.6.2.1 Differential gene volcano plot</p>///ref3DE
+
+<p class="mark">In the figure, the horizontal axis represents the log2FoldChange value. The vertical axis represents either -log10padj or -log10pvalue. The blue dashed line indicates the threshold for differential gene screening criteria.</p>///ref3DE
+<p class="mark">In the graph, genes are shown as colored dots to indicate their expression levels. Red dots signify up-regulated genes with statistically significant expression changes; green dots signify down-regulated ones; blue dots indicate genes without statistically significant changes. The horizontal axis shows the fold change in gene expression across different samples, while the vertical axis represents the statistical significance of differences in gene expression levels.</p>///ref3DE
+
+#### Differential transcript Venn diagram///ref3DE
+
+***///ref3DE
+
+&emsp;&emsp;The Venn diagram is utilized to visually demonstrate the intersection of differentially expressed genes across different comparative combinations. It facilitates the identification of differentially expressed genes that are either unique to specific comparative combinations or shared among them. In the event of a single differential comparison, the default depiction in the Venn diagram illustrates the co-expressed genes between the treatment and control groups. The total number of differentially expressed genes for a specific comparative combination is represented by the sum of all numbers within the circles in the Venn diagram. The overlapping areas indicate the number of differentially expressed genes shared between the combinations, as depicted in the figure below.///ref3DE
+
+```{r echo=FALSE}///ref3DE
+library(stringr)///ref3DE
+library(bsselectR)///ref3DE
+state_plots <- paste0(list.files("file/Expression/trans/","*Venn_diagram.png",full.names=TRUE))///ref3DE
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression/trans//"=""))///ref3DE
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///ref3DE
+```///ref3DE
+
+<p class="mark">Figure 3.6.2.2 Differential transcript Venn diagram</p>///ref3DE
+
+<p class="mark">Note: Different colors represent various comparison combinations.</p>///ref3DE
+<p class='mark'>Explanation: Each large circle illustrates the sum of differential genes for a specific comparison combination, while the overlapping sections of the circles show genes shared between these combinations.</p>///ref3DE
+
+#### Differential transcript clustering analysis///ref3Hcluster
+
+*** ///ref3Hcluster
+
+&emsp;&emsp;The differential transcript clustering analysis, which parallels differential gene clustering analysis, has resulted in the following hierarchical clustering outcomes:///ref3Hcluster
+
+<img class="normal" src="file/Expression/DET_Hcluster_heatmap.png">///ref3Hcluster
+
+<p class="mark">Figure 3.6.2.3 Hierarchical clustering diagram for overall TPM</p>///ref3Hcluster
+
+<p class='mark'>Description: The overall TPM hierarchical clustering diagram normalizes the log10(TPM+1) values (scale number) and performs clustering. Red indicates high expression genes, blue indicates low expression genes. The color transitions from red to blue, representing log10(TPM+1) from large to small.</p>///ref3Hcluster
+
+&emsp;&emsp;<font face="Arial">Three methods—H-cluster, K-means, and SOM—were used for clustering analysis on the relative expression level values of differential transcripts log2(ratios). The results are shown below: (This figure is created when there are fewer than 25,000 differential transcripts).///ref3subclass
+
+<img class="normal" src="file/Expression/DET_subclass.png">///ref3subclass
+
+<p class="mark">Figure 3.6.2.4 Cluster Analysis Result Chart</p>///ref3subclass
+
+<p class='mark'>Explanation: log2(ratios) line chart, the gray lines in each subplot represent the relative expression levels of genes within a cluster across different experimental conditions (using the first sample's expression level as a baseline, as shown by the red line), the blue line represents the average relative expression levels of all genes within this cluster across different experimental conditions, the x axis represents experimental conditions, and the y axis represents relative expression levels.</p>///ref3subclass
+
+## <font face="Arial">GO enrichment analysis of deferentially expressed gene</font>///GO
+
+***///GO
+
+&emsp;&emsp;<font face="Arial">Perform GO enrichment analysis using the GOseq software, which is based on the Wallenius non-central hypergeometric distribution, as opposed to the standard hypergeometric distribution. This distribution is characterized by the probability of sampling an individual from a certain category being different from the probability of sampling an individual from outside that category. This disparity in probabilities is estimated based on the preference for gene length, allowing for a more accurate calculation of the enrichment probability of GO terms by differentially expressed genes.</font>///GO
+
+### <font face="Arial">List of Differentially Expressed Genes Enriched in GO</font>///GO
+
+***///GO
+
+<p class='mark'><font face="Arial">Table 4.7.1 Enriched GO terms of differentially expressed genes</font></p>///GO
+
+```{r}///GO
+library(DT)///GO
+data <- read.delim('file/Expression/temple.DEG_GO_enrichment_result.xls',sep='\t',header=T)///GO
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///GO
+```///GO
+
+- **<font face="Arial">GO_accession</font>**: <font face="Arial">unique identification id of Gene Ontology database.</font></p>///GO
+- **<font face="Arial">Description</font>**: <font face="Arial">the functional description of GO.</font>///GO
+- **<font face="Arial">Term_type</font>**: <font face="Arial"> the type of GO term.</font>///GO
+- **<font face="Arial">Over_represented_pValue</font>**: <font face="Arial">statistically significant level of enrichment analysis</font>///GO
+- **<font face="Arial">Corrected_pValue</font>**: <font face="Arial"> the adjusted P-value, typically denoted as Corrected_p-Value, rected_p-Value less than 0.05 generally considered statistically significant.</font>///GO
+- **<font face="Arial">DEG_list</font>**: <font face="Arial">the number of all differentialiy expressed genes enriched in GO.</font>///GO
+- **<font face="Arial">Bg_item</font>**: <font face="Arial">the number of background genes associated with this GO.</font>///GO
+- **<font face="Arial">Bg_list</font>**: <font face="Arial">the number of all the background genes with GO annotation.</font>///GO
+- **<font face="Arial">Gene_names</font>**: <font face="Arial">the identification of differentially expressed genes associated with this GO.</font>///GO
+
+
+### <font face="Arial">Bar Graph</font>///GO
+
+&emsp;&emsp;<font face="Arial">The bar graph below reflects the distribution of the number of differentially expressed genes in enriched GO terms related to biological processes, cellular components, and molecular functions.</font>///GO
+
+```{r echo=FALSE}///GO
+library(stringr)///GO
+library(bsselectR)///GO
+
+state_plots <- paste0(list.files("file/Expression/","*.DEG_Enriched_GO_classification.png",full.names=TRUE))///GO
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_Enriched_GO_classification.png"="","file/Expression//"=""))///GO
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///GO
+```///GO
+
+
+<p class="mark"><font face="Arial">Figure 4,7.1 Enrichment bar graph of GO</font></p>///GO
+<p class='mark'><font face="Arial">Note: The x-axis represents different terms under the biological process, cellular component, and molecular function of GO. The y-axis represents the number of differentially expressed genes enriched in different terms.</font></p>///GO
+
+
+### <font face="Arial">DAG graph</font>///GO
+
+&emsp;&emsp;<font face="Arial">The Directed Acyclic Graph (DAG) serves as a graphical representation of the results of GO enrichment analysis. In the graph, each GO term is a node in the DAG and the branches represent the inclusive relationships, and the range of functions decreases in size from top to bottom. Typically, the top 10 results of the GO enrichment analysis are selected as the primary nodes of the DAG, and interconnected GO terms are displayed through their inclusive relationships. The intensity of color shading reflects the degree of enrichment, and distinct DAGs are constructed for the biological process, molecular function, and cellular component categories.</font>///GO
+
+```{r echo=FALSE}///GO
+library(stringr)///GO
+library(bsselectR)///GO
+
+state_plots <- paste0(list.files("file/Expression/","*_DAG.png",full.names=TRUE))///GO
+names(state_plots) <- str_replace_all(state_plots,c("DEG_Enriched_GO_"="","file/Expression//"="","\\.png"=""))///GO
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///GO
+```///GO
+
+
+<p class="mark"><font face="Arial">Figure 4.7.2 differentially expressed gene enrichment in GO and DAG analysis</font></p>///GO
+<p class='mark'><font face="Arial">Note: The x-axis represents the log2FoldChange values, and the y-axis represents significance level (-log10padj). The dashed line is the threshold for differentially expressed gene. Differentially expressed genes are depicted as red dots (up-regulated) and bule dots (down-regulated), while blue dots indicate genes which are not differentlly expressed. The x-axis represents the fold change in gene expression among different samples, and the y-axis represents the statistical significance of the difference in gene expression levels.</font></p>///GO
+
+## <font face="Arial">KEGG enrichment analysis of deferentially expressed gene</font>///KEGG
+
+***///KEGG
+
+&emsp;&emsp;<font face="Arial">Within organisms, different genes work together to perform their biological functions. Significant pathway enrichment identifies the key biochemical metabolism and signaling pathways involving differentially expressed genes. The pathway significance enrichment analysis uses pathways from the KEGG database and applies the hypergeometric test to identify pathways significantly enriched in differentially expressed genes compared to the genomic background. The calculation formula is as follows:</font>///KEGG
+
+
+$$p=1-\sum_{i=0}^{m-1}\frac{C_{M}^{i} \ast C_{N-M}^{n-i}}{C_{N}^{n}}$$///KEGG
+
+<p><font face="Arial">An FDR ≤ 0.05 indicates significant enrichment of differentially expressed genes in a pathway. We use KOBAS (3.0) for pathway enrichment analysis.</font></p>///KEGG
+
+- **<font face="Arial">N</font>**: <font face="Arial">The number of genes with pathway annotations among all genes.</font>///KEGG
+- **<font face="Arial">n</font>**: <font face="Arial">The number of differentially expressed genes among N.</font>///KEGG
+- **<font face="Arial">M</font>**: <font face="Arial">The number of genes annotated for a specific pathway among all genes.</font>///KEGG
+- **<font face="Arial">m</font>**: <font face="Arial">The number of differentially expressed genes annotated for a specific pathway.</font>///KEGG
+
+
+### <font face="Arial">Differentially Expressed Gene KEGG Enrichment List</font>///KEGG
+
+***///KEGG
+
+<p class='mark'><font face="Arial">Table 4.8.1 Differentially expressed gene KEGG enrichment list</font></p>///KEGG
+
+```{r}///KEGG
+library(DT)///KEGG
+data <- read.delim('file/Expression/temple.DEG_KEGG_pathway_enrichment_result.xls',sep='\t',header=T)///KEGG
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')///KEGG
+
+```///KEGG
+
+- **<font face="Arial">Term</font>**: <font face="Arial">the descriptive information of the KEGG pathway.</font>///KEGG
+- **<font face="Arial">Database</font>**: <font face="Arial">KEGG database</font>///KEGG
+- **<font face="Arial">ID</font>**: <font face="Arial">the unique identifiers for pathways in the KEGG database.</font>///KEGG
+- **<font face="Arial">Input number</font>**: <font face="Arial">the number of differentially expressed genes associated with this KEGG pathway.</font>///KEGG
+- **<font face="Arial">Background number</font>**: <font face="Arial">the total number of background genes associated with this KEGG pathway.</font>///KEGG
+- **<font face="Arial">P-Value</font>**: <font face="Arial">The P-value of the enrichment analysis.</font>///KEGG
+- **<font face="Arial">Corrected P-Value</font>**: <font face="Arial">the significance level of the p-value from the hypothesis test.</font>///KEGG
+- **<font face="Arial">Input</font>**: <font face="Arial">the gene name of differentially expressed genes associated with the aforementioned KEGG pathway.</font>///KEGG
+- **<font face="Arial">Hyperlink</font>**: <font face="Arial">the enriched KEGG pathway can be accessed through the official KEGG website.</font>///KEGG
+
+
+###  <font face="Arial">Scatter Plot</font>///KEGG
+
+&emsp;&emsp;<font face="Arial">Scatter plot is a graphical representation of the KEGG enrichment analysis results. In this depiction, the degree of KEGG enrichment is measured through Rich factor, Qvalue, and the number of genes enriched  in this pathway. The Rich factor refers to the ratio of the number of enriched differentially expressed genes (sample number) to the number of annotated genes (background number) in the pathway. A higher Rich factor value indicates a greater degree of enrichment. Qvalue, on the other hand, is the P-value after multiple hypothesis testing correction, with a range of [0:1]. A value closer to zero signifies a more significant  enrichment. The top 20 most significantly enriched pathway items are displayed in the figure below. If the enriched pathway items are less than 20, all will be shown.</font>///KEGG
+
+
+```{r echo=FALSE}///KEGG
+library(stringr)///KEGG
+library(bsselectR)///KEGG
+
+state_plots <- paste0(list.files("file/Expression/","*.DEG_enriched_KEGG_pathway_scatterplot.png",full.names=TRUE))///KEGG
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_enriched_KEGG_pathway_scatterplot.png"="","file/Expression//"=""))///KEGG
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///KEGG
+```///KEGG
+
+<p class="mark"><font face="Arial">Figure 4.8.1 Scatter plot depicting enriched KEGG pathways for differentially expressed genes</font></p>///KEGG
+<p class='mark'><font face="Arial">Note: The y-axis represents the names of the pathways, while the x-axis represents the Rich factor. The size of the points indicates the number of differentially expressed genes in each pathway, and the color of the points corresponds to different Qvalue ranges.</font></p>///KEGG
+
+
+### <font face="Arial">Enrichment Analysis of KEGG Pathways</font>///KEGG 
+
+&emsp;&emsp;<font face="Arial">To facilitate viewing the distribution of differentially expressed genes in the pathway map, the differentially expressed genes have been annotated in the pathway map. The viewing method is as follows: upon obtaining the complete analysis results, open the corresponding HTML file in the 'results' directory, and click on the different pathway names to display the corresponding pathway maps. In these maps, KO nodes containing upregulated genes are highlighted in red, while those containing downregulated genes are highlighted in green. Nodes containing both upregulated and downregulated genes are highlighted in yellow. Hovering the mouse over the marked KO nodes will display a box detailing the differentially expressed genes, with the same color-coding, and the numerical value in parentheses representing the log2(Foldchange).</font>///KEGG
+
+&emsp;&emsp;<font face="Arial">These steps can be implemented offline. However, should an internet connection be available, clicking on each node will provide access to the specific information page for each KO in the official KEGG database. For the enriched KEGG pathway report, please click here: KEGG pathway result display.</font>///KEGG
+
+
+```{r}///KEGG
+library(stringr)///KEGG
+library(bsselectR)///KEGG
+state_plots <- list.files("file/Expression/","*.html",full.names=TRUE)///KEGG
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_KEGG_pathway_enrichment_add.xls_rendered_html_detail.html"=".KEGGenrich.html","file/Expression//"=""))///KEGG
+bsselect(state_plots,type="iframe",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')///KEGG
+```///KEGG
+
+<p class="mark"><font face="Arial">Figure 4.8.2 The significantly enriched KEGG pathways in the metabolic pathway network</font></p>///KEGG
+
+
+

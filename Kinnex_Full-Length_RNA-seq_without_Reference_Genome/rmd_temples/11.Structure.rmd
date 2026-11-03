@@ -1,0 +1,124 @@
+
+## Gene Structure Analysis
+
+***
+
+### Prediction of Coding Sequences (CDS)
+
+&emsp;&emsp;<font face="Arial">The coding sequence (CDS) refers to the coding region of a gene that is responsible for encoding the protein products. Employing the ANGEL software for CDS prediction analysis, the predicted CDS results are as follows:</font>
+
+&emsp;&emsp;<font face="Arial"><seq_id> type:<tag>-<completeness> len: <CDS length (aa)> strand:<strand> pos:<CDS range (bp)></font>
+&emsp;&emsp;<font face="Arial">>i0_HQ_sampleid_c47/f3p0/992|m.9 type:confident-complete len:300 strand:+ pos:64-963</font>
+&emsp;&emsp;<font face="Arial">ATGGGTTTCGTGAAAGTCGTGAAGAACAAGCAATACTTCAAGAGGTACCAAGTTAAGTTCAAGAGGCGTCGTGAGGGAAAAACCGACTAC</font>
+&emsp;&emsp;<font face="Arial">TATGCCCGTAAACGCCTCGTTGTTCAAGATAAGAACAAATACAACACGCCCAAGTACCGCCTGATCGTCCGTCTGTCCAACAAGGATGTG</font>
+&emsp;&emsp;<font face="Arial">ACCTGCCAGGTGGCTTACTCCCG******</font>
+
+&emsp;&emsp;<font face="Arial">The CDS length distribution diagram is as follows: </font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.cds_len.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.cds_len.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.4.1 The length distribution of CDS</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.5.1 The length distribution of CDS</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.5.1 The length distribution of CDS</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.5.1 The length distribution of CDS</font></p>///ref3v2
+<p class='mark'>Note: In this graph, the x-axis represents the predicted length of CDS, while the y-axis denotes the number of transcripts of the CDS.</p>
+
+### Transcription Factor Analysis
+
+&emsp;&emsp;<font face="Arial">Transcription factors are proteins involved in the process of converting, or transcribing, DNA into RNA. Use iTAK software for plant transcription factor prediction during analysis.</font>///animal
+
+&emsp;&emsp;<font face="Arial">Transcription factors are proteins involved in the process of converting, or transcribing, DNA into RNA. Use iTAK software for plant transcription factor prediction during analysis.</font>///plant
+
+<p class='mark'><font face="Arial">Table 4.4.2 Statistical results of plant transcription factors</font></p>///noref3animal
+<p class='mark'><font face="Arial">Table 4.4.2 Statistical results of plant transcription factors</font></p>///noref3plant
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///noref3v2animal
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///noref3v2plant
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///ref3animal
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///ref3plant
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///ref3v2animal
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical results of plant transcription factors</font></p>///ref3v2plant
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/TF.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">Gene id</font>**: <font face="Arial">Gene id.</font>///animal
+- **<font face="Arial">TF_ID</font>**: <font face="Arial">TF ID.</font>///plant
+- **<font face="Arial">Family</font>**: <font face="Arial">the name of transcription factor families.</font>
+- **<font face="Arial">Type</font>**: <font face="Arial">the types can be categorized into transcription factors and transcriptional regulators.</font>///plant
+- **<font face="Arial">Hyperlink</font>**: <font face="Arial">transcription factor information link.</font>///plant
+
+&emsp;&emsp;<font face="Arial">A bar chart of the top 30 transcription factor families with the highest number of annotated transcripts is shown below:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.TF.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.TF.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.TF.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.TF',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/tf_stat_30.out',sep="\t", header = TRUE)
+
+#type = data$tf
+#count =  data$num
+
+#p <- ggplot(data,aes(x=type, y=count, fill=type ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=type)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Transcript Family',y='Number of TF') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5))
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.2 Transcription factor analysis</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.5.2 Transcription factor analysis</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.5.2 Transcription factor analysis</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.5.2 Transcription factor analysis</font></p>///ref3v2
+<p class='mark'><font face="Arial">Note: The x-axis represents different transcription factor families, while the y-axis represents the number of transcription factors.</font></p>
+
+###<font face="Arial">SSR Analysis</font>
+Simple sequence repeats (SSR), also known as short tandem repeats or microsatellites, are a class of sequences with a tandem repeat of 1-6 nucleotides. SSRs account for only ~1% of the genome in most sequenced species, and have been commonly regarded as non-coding DNA, since they do not contain functional genomic information. Utilize the MISA software for the detection of SSRs within genes.</font>
+<p class='mark'><font face="Arial">Table 4.4.3 Statistical analysis of the SSR results</font></p>///noref3
+<p class='mark'><font face="Arial">Table 4.5.3 Statistical analysis of the SSR results</font></p>///noref3v2
+<p class='mark'><font face="Arial">Table 4.5.3 Statistical analysis of the SSR results</font></p>///ref3
+<p class='mark'><font face="Arial">Table 4.5.3 Statistical analysis of the SSR results</font></p>///ref3v2
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/misa.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font</p>
+
+- **<font face="Arial">Gene ID</font>**: <font face="Arial">the gene identifiers for conducting SSR analysis.</font>
+- **<font face="Arial">SSR nr.</font>**: <font face="Arial">the number of SSR designations for each identical gene.</font>
+- **<font face="Arial">SSR type</font>**: <font face="Arial">c, complex repeat; p1, mononucleotide repeat; p2, dinucleotide repeat; p3, trinucleotide repeat.</font>
+- **<font face="Arial">Size</font>**: <font face="Arial">the size of repetitive sequences.</font>
+- **<font face="Arial">Start</font>**: <font face="Arial">the initial nucleotide position of the repetitive sequence.</font>
+- **<font face="Arial">End</font>**: <font face="Arial">the terminal base position of the repetitive sequence.</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.SSR_motifs_distribution.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.SSR_motifs_distribution.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.4.3 Depicts the distribution of SSRs</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.5.3 Depicts the distribution of SSRs</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.5.3.1 Depicts the distribution of SSRs</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.5.3.1 Depicts the distribution of SSRs</font></p>///ref3v2
+<p class='mark'><font face="Arial">Note: In this figure, the x-axis represents the SSR motif unit, indicating the  number of repeated bases. The y-axis corresponds to the repeat type,  with the specific repeat count aligned with the color scheme and legend.  The z-axis denotes the count of SSRs.</font></p>
+

@@ -1,0 +1,169 @@
+
+# <font face="Arial">Result Display and Explanation</font>
+
+***
+
+## <font face="Arial">Analysis of Full-Length Transcripts</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">On the Revio platform, the sequences are directly obtained as HiFi reads. These HiFi reads are then filtered and processed using the software SMRTlink as follows:</font>
+
+1.<font face="Arial">Identify full-length non-chimera (FLNC) and non-full-length (nFL) sequences by classifying the circular consensus sequences (CCS) based on the presence of 5'-primer, 3'-primer, and poly-A tail.</font>  
+2.<font face="Arial">Cluster FLNC sequences from the same transcript using the hierarchical n*log(n) algorithm to obtain consensus sequences.</font>  
+
+### <font face="Arial">HiFi  Statistics</font>
+
+<p class='mark'><font face="Arial">Table 4.1.1 HiFi summary</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/ccs_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Read_base</font>**:<font face="Arial">the total base of segmented reads.</font>
+- **<font face="Arial">Read_Number</font>**:<font face="Arial">the number of segmented reads.</font>  
+- **<font face="Arial">Read_length(max)</font>**:<font face="Arial">the length of longest segmented read.</font>   
+- **<font face="Arial">Read_length(mean)</font>**:<font face="Arial">the average length of segmented read.</font>  
+- **<font face="Arial">Read_length(N50)</font>**:<font face="Arial"> the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>
+
+&emsp;&emsp;<font face="Arial">The length distribution of HiFi reads is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/SMRT/","*ccs_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.ccs_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/ccs_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0,10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15), panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "CCS Reads Length ", y = "Reads Number") + ggtitle("CCS Reads Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.1 The length distribution of S reads</font></p>
+
+
+### <font face="Arial">FLNC Statistics</font>
+
+&emsp;&emsp;<font face="Arial">In the SMRT analysis software, a read with both 3' and 5' primer sequences, as well as a poly(A) tail before the 3' primer sequence, is defined as full-length sequences (FL reads), while a read which lacks any of these three sequences is called non-full-length read. The non-chimeric sequence in a FL read is referred as Full-Length Non-Chimeric Read (FLNC).</font>
+
+<p class='mark'><font face="Arial">Table 4.1.2 The statistical outcomes for FLNC</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/flnc_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Read_base</font>**:<font face="Arial">the total base of FLNC reads.</font>
+- **<font face="Arial">Read_Number</font>**:<font face="Arial">the number of FLNC reads.</font>  
+- **<font face="Arial">Read_length(max)</font>**:<font face="Arial">the length of longest FLNC read.</font>   
+- **<font face="Arial">Read_length(mean)</font>**:<font face="Arial">the average length of FLNC read.</font>  
+- **<font face="Arial">Read_length(N50)</font>**:<font face="Arial"> the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>
+
+&emsp;&emsp;<font face="Arial">The length distribution of FLNC is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/SMRT/","*flnc_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.flnc_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/flnc_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0, 10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15),panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "FLNC Length", y = "Reads Number") + ggtitle("FLNC Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.2 The length distribution of FLNC</font></p>
+
+
+### <font face="Arial">Consensus Reads Statistics</font>
+
+&emsp;&emsp;<font face="Arial">The full-length transcriptome employs a hierarchical n*log(n) algorithm to cluster and eliminate redundancy of FLNC sequences of the same transcript, obtaining consensus sequences. Subsequently, the Arrow software corrects the obtained consensus sequences, resulting in polished consensus sequences for downstream analysis.</font>
+
+<p class='mark'><font face="Arial">Table 4.1.3 Statistics of polished consensus</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/consensus_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Consensus_number</font>**:<font face="Arial">the number of consensus reads.</font>  
+- **<font face="Arial">Min_length(bp)</font>**:<font face="Arial">the shortest polished consensus length.</font>  
+- **<font face="Arial"> Max_length(bp)</font>**:<font face="Arial">the longest polished consensus length.</font>  
+- **<font face="Arial">Mean_length(bp)</font>**:<font face="Arial">the average length of polished consensus.</font>  
+- **<font face="Arial">N50(bp)</font>**:<font face="Arial">the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>  
+
+&emsp;&emsp;<font face="Arial">The length distribution of polished consensus reads is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/SMRT/","*consensus_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/consensus_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0,10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15), panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "Consensus Reads Length ", y = "Reads Number") + ggtitle("Consensus Reads Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.3 The length distribution of polished consensus</font></p>
+
+<font face="Arial">Note: The x-axis is the read length of polished consensus reads, and the y-axis is the number of  polished consensus reads.</font>
+
+
+&emsp;&emsp;<font face="Arial">Result file directory: XXX_Result_XXXX/01.SMRT</font>
+
+

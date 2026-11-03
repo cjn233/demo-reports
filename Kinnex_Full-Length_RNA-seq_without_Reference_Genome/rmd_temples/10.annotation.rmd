@@ -1,0 +1,227 @@
+
+## Functional Annotation
+
+***
+
+### Functional Annotation
+
+&emsp;&emsp;<font face="Arial">To obtain comprehensive gene function information, gene function annotation is performed on sequences deduplicated using CD-HIT software, utilizing databases including Nr, Nt, Pfam, KOG/COG, Swiss-prot, KEGG, and GO.</font>
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/anno_software_list.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T) %>%
+column_spec(1,bold=T) %>%
+collapse_rows(columns=1:2)
+```
+&emsp;&emsp;<font face="Arial">The annotation status in the seven major databases is as illustrated in the following figure:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+#state_plots <- list.files("file","*.Unmapped.anno.png",full.names=TRUE)
+state_plots <-  paste0(list.files("file/Annotation/","*.all.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.all.anno.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#slickR(obj=state_plots,slideId='UnmappedAnnot',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/unmap.anno.xls',sep="\t", header = TRUE)
+
+#database = data$Database
+#count =  data$Annotation_num
+
+#p <- ggplot(data,aes(x = database, y = count, fill = database ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=database)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Database',y='Annotation Number') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + ggtitle("Unmap read Annotation")
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.1.1 Gene Function Annotation Number</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.1.1 Gene Function Annotation Number</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.1.1 Gene Function Annotation Number</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.1.1 Gene Function Annotation Number</font></p>///ref3v2
+<p class='mark'><font face="Arial">The annotations in the seven major databases are shown in the figure below:</font></p>
+
+- **<font face="Arial">NR</font>**: <font face="Arial">the number of annotated transcripts in the NR database.</font>
+- **<font face="Arial">SwissProt</font>**: <font face="Arial">the number of annotated transcripts in the SwissProt database.</font>
+- **<font face="Arial">KEGG</font>**: <font face="Arial">the number of annotated transcripts in the KEGG database.</font>
+- **<font face="Arial">KOG</font>**: <font face="Arial">the number of annotated transcripts in the KOG/COG database.</font>
+- **<font face="Arial">GO</font>**: <font face="Arial">the number of annotated transcripts in the GO database.</font>
+- **<font face="Arial">NT</font>**: <font face="Arial">the number of annotated transcripts in the NT database.</font>
+- **<font face="Arial">Pfam</font>**: <font face="Arial">the number of annotated transcripts in the Pfam database.</font>
+- **<font face="Arial">All in Databases</font>**: <font face="Arial">the total number of annotated transcripts across all databases.</font>
+- **<font face="Arial">One in Databases</font>**: <font face="Arial">the number of transcripts that successfully annotated to at least one database.</font>
+- **<font face="Arial">Total Annotation</font>**: <font face="Arial">the number of all transcripts.</font>
+
+&emsp;&emsp;<font face="Arial">A Venn diagram drawn using annotation results from five out of the seven major databases is shown as follows（NR, NT, KEGG, KOG/COG, GO):</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.anno.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.anno.venn.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.3.1.2 Gene Function Annotation Venn Diagram</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.1.2 Gene Function Annotation Venn Diagram</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.1.2 Gene Function Annotation Venn Diagram</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.1.2 Gene Function Annotation Venn Diagram</font></p>///ref3v2
+<p class="mark"><font face="Arial">Note: The sum of the numbers within each large circle represents the number of transcripts annotated by that database. The overlapping parts of the circles indicate the transcript annotations shared between the databases.</font></p>
+
+### <font face="Arial">NR Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The Non-Redundant Protein Database (NR), established and maintained by the National Center for Biotechnology Information (NCBI), represents a comprehensive repository of non-redundant protein sequences. Its annotations encompass species-specific information, facilitating taxonomical classification. Leveraging NR database annotations affords access to functional insights into the genes of the respective species. The annotation results are classified as follows:</font>
+
+```{r}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.nr.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.nr.anno.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.nr.anno.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedNr',height=450,width='95%') + settings(dots=F)
+
+#library(ggplot2)
+#library(plotly)
+
+#data <-read.table("file/unmap.NR_P.nr.top20.species.xls",header=T,sep='\t')
+
+#colnames(data)<-c("Rank","Species","Gene_number")
+
+
+#label_number = factor(data$Rank)
+#count = data$Gene_number
+#lable<-paste(data$Rank,':',data$Species)
+
+#p <- ggplot(data,aes(x=label_number,y=count,fill=lable))+geom_bar(stat="identity")+scale_fill_discrete(breaks=lable)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Species',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.2 Annotation of NR database</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.2 Annotation of NR database</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.2 Annotation of NR database</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.2 Annotation of NR database</font></p>///ref3v2
+<p class="mark"><font face="Arial"></font>Note: The x-axis represents the species ID, while the y-axis represents the number of annotated genes.</p>
+
+&emsp;&emsp;<font face="Arial">Result file directory：*_Result_XXXX/06.Annotation/Sample/NR/</font>
+
+### <font face="Arial">GO Annotation</font>
+
+&emsp;&emsp;<font face="Arial">GO (Gene Ontology) is the established standard for gene function annotation. The GO provides controlled vocabularies to classify different gene functions: Biological Process (BP), Molecular Function (MF) and Cellular Component (CC). GO term is the basic unit of GO system. Each term has a unique identifier. The relationship between the GO term of each ontology can form a Directed Acyclic Topology. More details could be found from the website: Gene Ontology Resource. Novel genes and novel isoforms detected by transcriptome analysis are annotation with GO terms and the annotation results are classified as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.GO_classification_bar.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.GO_classification_bar.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.GO_classification_bar.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedGo',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+#library(reshape2)
+
+#data = read.table('file/unmap.GO_classification_count.txt',sep="\t",skip=1)
+#df = data[,-1]
+#names(df) <- c("label","GO","number")
+#df = melt(df,id.vars=c("label","GO"))
+#df <- transform(df,label=paste(label,"  ",sep=""))
+#ymax = max(df$value)*1.2
+#p <- ggplot(df, aes(x=label,fill=GO,y=value)) + geom_bar(stat='identity',position="dodge") +
+ #   theme_classic() + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + facet_grid(.~GO,shrink=F,scales='free',space='free') +
+  #  xlab("") + ylab("Number of genes")+
+   #     ggtitle("Gene Function Classification (GO)")+coord_cartesian(ylim=c(0,ymax*1.1)) + scale_y_continuous(breaks=pretty(1:ymax))+theme(legend.position="none")
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.3 GO annotation classification</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.3 GO annotation classification</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.3 GO annotation classification</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.3 GO annotation classification</font></p>///ref3v2
+<p class="mark"><font face="Arial">Note: The x-axis represents the sub-terms of GO terms for the three main categories of GO, and the y-axis represents the number of genes annotated to this term (including the sub-terms of the term). The three different classifications represent the three fundamental classifications of GO terms (from left to right: biological process, cellular component, molecular function).</font></p>
+
+&emsp;&emsp;<font face="Arial">result file directory：*_Result_XXXX/06.Annotation/Sample/GO/</font>
+
+### <font face="Arial">KOG/COG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">KOG/COG, short for Cluster of Orthologous Groups of proteins, are divided into two categories: one is the prokaryotic organism database, commonly referred to as the COG database; the other is the eukaryotic organism database, generally known as the KOG database. This database is created and is maintained by NCBl, and is constructed based on the evolutionary relationships of encoded protein systems in complete genomes of bacteria, algae, and eukaryotes. By aligning a protein sequence to a specific KOG/COG, which is composed of orthologous sequences, one can infer the function of that sequence.The KOG/COG database can be classified into a total of twenty-six functional categories, and the annotation results of the KOG/COG database are as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.KOG.class.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.KOG.class.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.KOG.class.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedKOG',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#dat<-read.table('file/unmap.KOG.class.catalog',header=T,sep='\t')
+
+#colnames(dat)<-c("Functional_class","Class_description","Gene_number")
+#Functional_class = dat$Functional_class
+#Gene_number = dat$Gene_number
+#type = paste(dat$Functional_class,':',dat$Class_description)
+
+#p <- ggplot(dat,aes(x=Functional_class,y=Gene_number,fill=type))+geom_bar(stat="identity")+theme(legend.title=element_blank(),legend.text = element_text(size = 8))+labs(x='Function class',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.4 Annotation of KOG/COG database</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.4 Annotation of KOG/COG database</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.4 Annotation of KOG/COG database</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.4 Annotation of KOG/COG database</font></p>///ref3v2
+<p class="mark"><font face="Arial">Note: The x-axis denotes the names of the twenty-six groups of KOG/COG, while the y-axis represents the proportion of genes annotated to each group compared to the total number of annotated genes.</font></p>
+
+&emsp;&emsp;result file directory：*_Result_XXXX/06.Annotation/Sample/KOG/
+
+### <font face="Arial">KEGG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">KEGG is the Kyoto Encyclopedia of Genes and Genomes. lt is a database that performs systematic analysis of the metabolic pathways of gene products and compounds within cells, as well as the functions of these gene products. KEGG integrates data from various aspects such as genomics, chemical molecules, and biochemical systems, including metabolic pathways (KEGG PATHWAY), drugs (KEGG DRUG), diseases (KEGG DISEASE), functional models (KEGG MODULE), gene sequences (KEGG GENES), and genomes (KEGG GENOME), among others. The KO (KEGG ORTHOLOG) system links various KEGG annotation systems together, and KEGG has established a comprehensive KO annotation system, which can complete functional annotation of the genome or transcriptome of new species. After annotating genes with KO, they can be classified according to the KEGG metabolic pathways in which they participate.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.consensus.kegg.num.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus.kegg.num.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.consensus.kegg.num.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedConsensus',height=450,width='95%') + settings(dots=F)
+
+```
+<p class='mark'><font face="Arial">Figure 4.3.5 KEGG Metabolic pathway classification</font></p>///noref3
+<p class='mark'><font face="Arial">Figure 4.4.5 KEGG Metabolic pathway classification</font></p>///noref3v2
+<p class='mark'><font face="Arial">Figure 4.4.5 KEGG Metabolic pathway classification</font></p>///ref3
+<p class='mark'><font face="Arial">Figure 4.4.5 KEGG Metabolic pathway classification</font></p>///ref3v2
+<p class="mark"><font face="Arial">Note: The numbers on the bar graph represent the number of annotated genes. The y-axis represents the codes of level 1 functional categories, with their explanations detailed in the corresponding legend.</font></p>
+
+### <font face="Arial">Pfam Annotation</font>
+
+&emsp;&emsp;<font face="Arial">Pfam is a widely utilized protein family database, encompassing over 13,000 confirmed protein families. This database comprises two entities: a high-quality, confirmed Pfam-A database, and a supplementary Pfam-B database that is automatically annotated using the ADDA algorithm. Annotation results are obtained by simultaneously annotating data in both the Pfam-A and Pfam-B databases. The detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/Pfam/</font>
+
+### <font face="Arial">SwissProt Annotation</font>
+
+&emsp;&emsp;<font face="Arial">It's a high quality protein sequence database, which brings together experimental results, computed features and scientific conclusions. More details could be found from the following website: Uniprot EMBL-EBl. Diamond is used to annotate novel genes and novel isoforms to Swissprot Database, the detailed annotation results can be found in the result file.[see detail](http://www.ebi.ac.uk/uniprot/).</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/Swissprot/</font>
+
+### <font face="Arial">NT Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The official nucleotide sequence database of the National Center for Biotechnology infomation (NCBl) encompasses nucleotide sequences from GenBank, EMBL, and DDBJ. The data has been aligned and annotated against the database, and the detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/NT</font>
+
+&emsp;&emsp;<font face="Arial">Result file directory: *_Result_XXXX/06.Annotation/</font>
+
+
+

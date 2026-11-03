@@ -1,0 +1,701 @@
+
+## <font face="Arial">Structure Analysis</font>
+
+***
+
+### <font face="Arial">Transcriptome Classification and Feature Analysis</font>
+
+#### <font face="Arial">The Classification of Full-Length Transcripts</font>
+
+&emsp;&emsp;<font face="Arial">Pigeon is a PacBio Transcript Toolkit designed to classify and filter full-length transcript isoforms into specific categories based on a reference annotation. Based on SQANTI3, Pigeon produces output that is compatible with downstream analysis in Seurat. SQANTI3 is the initial module of the Functional IsoTranscriptomics (FIT) pipeline, serving as a comprehensive approach for conducting isoform-level bioinformatics analyses. This tool is specifically developed to facilitate quality control and filtering of transcriptomes derived from long reads, which frequently contain numerous artifacts and false-positive isoforms. Consequently, meticulous curation of the transcriptome is essential for carrying out FIT analysis and deriving valid, biologically meaningful conclusions or hypotheses. The classification of transcript structures is illustrated in the diagram below：</font>
+
+<img class="normal" style="width:450px;" src="src/SQANTI3_structure.png">
+
+<p class='mark'><font face="Arial">Figure 4.4.1.1 Transcript structure classification by SQANTI3 software</font></p>
+
+The transcript results are shown in the following table:
+
+<p class='mark'><font face="Arial">Table 4.4.1.1 Full-length transcripts classification results</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/transcripts/iso_type.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name.</font><br>
+- **<font face="Arial">All_Isoforms</font>**: <font face="Arial">number of transcripts.</font><br>
+- **<font face="Arial">FSM (Full Splice Match)</font>**: <font face="Arial">the reference and query isoform have the same number of exons and each internal junction matches the positions of the reference. The exact 5’ start and 3’ end can differ within the first/last exons.</font><br>
+- **<font face="Arial">ISM (Incomplete Splice Match)</font>**: <font face="Arial">the query isoform has fewer external exons than the reference, but each internal junction matches the positions of the reference. The exact 5’ start and 3’ end can differ within the first/last exons.</font><br>
+- **<font face="Arial">NIC (Novel In Catalog)</font>**: <font face="Arial">the query isoform does not have a FSM or ISM match, but is using a combination of known donor/acceptor sites. </font><br> 
+- **<font face="Arial">NNC (Novel Not in Catalog)</font>**: <font face="Arial">the query isoform does not have a FSM or ISM match, and has at least one donor or acceptor site that is not annotated.</font><br>
+- **<font face="Arial">Antisense</font>**: <font face="Arial">the query isoform does not have overlap a same-strand reference gene but is anti-sense to an annotated gene.</font><br> 
+- **<font face="Arial">Genic Intron</font>**: <font face="Arial">the query isoform is completely contained within a reference intron.</font><br> 
+- **<font face="Arial">Genic Genomic</font>**: <font face="Arial">the query isoform overlaps with introns and exons.</font><br> 
+- **<font face="Arial">Intergenic</font>**: <font face="Arial">the query isoform is in the intergenic region.</font><br>    
+
+&emsp;&emsp;<font face="Arial">The pie chart below illustrates the categorization of full-length transcripts.</font>  
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/transcripts/","*isotype.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isotype.png"="","file/Structure/transcripts//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.isotype.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.IsoType',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+
+#data = read.table('file/iso_type.stat.pie.txt',sep='\t')
+#df = data.frame("type"=data[,1], 'count'=data[,2])
+
+#fig <- plot_ly(df, labels = ~type, values = ~count, type = 'pie')
+#fig <- fig %>% layout(title = 'Classification of transcripts corrected by genome',
+ #        xaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE),
+  #       yaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE))
+
+#fig
+```
+<p class='mark'><font face="Arial">Figure 4.3.1.2 Pie chart depicting the classification of transcripts</font></p>
+
+
+#### <font face="Arial">Transcriptome Characteristic Analysis</font>
+
+&emsp;&emsp;<font face="Arial">The full-length transcriptome leverages the advantages of PacBio long-read sequencing, yielding transcript sequences of greater length compared to annotated transcripts from the reference genome. The length density distribution plot of known transcripts from the reference genome and transcripts detected by PacBio Iso-Seq is depicted in the figure below:</font>
+
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/transcripts/","*isoformlength_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoformlength_compare.png"="","file/Structure/transcripts//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.isoform_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.IsoCom',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#df <- read.table("file/all_samples.isoform_length_compare.xls",header = T,sep="	")
+
+#xLength = df$length
+#fillType = df$type
+
+#p <- ggplot(df, aes(x=xLength, fill=fillType)) + geom_density(alpha=0.5)+labs(x="Transcript length",y="Density",fill="")+
+#theme(axis.text.x=element_text(angle=45, hjust=0.5, vjust=0.8, color="black",size=10), axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=14), plot.title = element_text(color="black", vjust=1,size=14))+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+coord_cartesian(expand = F)+scale_x_continuous(limits=c(0,max(df$length)),breaks=seq(0,15000, by=5000))
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.1.2.1 The density distribution of transcript length</font></p>
+<p class="mark"><font face="Arial">Note: The x-axis represents the length of transcripts, while the y-axis represents the density of transcripts.</font></p>
+
+
+&emsp;&emsp;<font face="Arial">The full-length transcriptome exhibits a more comprehensive structural composition, revealing a greater abundance of novel transcripts. This supplementation enriches the annotation of genes. A comparative analysis is conducted between known transcripts of the reference genome, and the transcript counts detected by PacBio Iso-Seq is depicted in the figure.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/transcripts/","*gene_isoform_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.gene_isoform_compare.png"="","file/Structure/transcripts//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.gene_isoform_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.GeneIsoCom',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+#library(ggplot2)
+
+#df <- read.table("file/all_samples.gene_isoform_compare_ratio.xls",header = T,sep="\t")
+#df$transcript_number <-factor(df$transcript_number,levels=c('1','2','3','4','5','6','7','8','9','10','>10'))
+#p <- ggplot(data = df,aes(x = transcript_number, y = gene_ratio,fill=type))+
+#geom_bar(stat = 'identity', position = 'dodge',width = 0.7)+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=1, color="black",size=14),axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=16), plot.title = element_text(color="black", vjust=1,size=16)) + guides(fill = guide_legend(title="")) +
+#labs(x="Isoform number",y="Ratio of gene number")+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_y_continuous(limits=c(0,max(df$gene_ratio)),breaks=seq(0,max(df$gene_ratio), by=0.2),expand =c(0,0))
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.1.2.2 The distribution of the number of transcripts corresponding to each gene</font></p>
+<p class="mark">Note: The x-axis represents the number of transcripts, while the y-axis represents the proportion of transcripts corresponding to genes.</p>
+
+
+&emsp;&emsp;<font face="Arial">Full-length transcriptome sequencing can reveal the true structural features of transcripts and identify a more comprehensive number of exons compared to the reference genome. A comparison between the known transcripts in the reference genome and those detected by PacBio Iso-Seq reveals the exon quantity, as depicted in the figure below:</p>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/transcripts/","*isoform_exon_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoform_exon_compare.png"="","file/Structure/transcripts//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.isoform_exon_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.IsoExonCom',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+#library(ggplot2)
+
+#df <- read.table("file/all_samples.isoform_exon_compare_ratio.xls",header = T,sep="\t")
+#df$exon_number <-factor(df$exon_number,levels=c('1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','>20'))
+#p <- ggplot(data = df,aes(x = exon_number, y = isoform_ratio,fill=type))+
+#geom_bar(stat = 'identity', position = 'dodge',width = 0.7)+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=1, color="black",size=14),axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=16), plot.title = element_text(color="black", vjust=1,size=16)) + guides(fill = guide_legend(title="")) +
+#labs(x="Exon number",y="Percentage of transcripts")+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_y_continuous(limits=c(0,max(df$isoform_ratio)),breaks=seq(0,max(df$isoform_ratio), by=0.05),expand =c(0,0))
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.1.2.3 The distribution of the number of exons corresponding to each transcript</font></p>
+<p class="mark">Note: The x-axis represents the number of exons, while the y-axis represents the proportion of transcripts corresponding to the number of exons.</p>
+
+
+### <font face="Arial">Alternative Splicing</font>
+
+&emsp;&emsp;<font face="Arial">The SUPPA software is designed for analyzing alternative splicing in Iso-Seq data. The summary of alternative splicing analysis results is shown below.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.2.1 Alternative splicing summary</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/AS/as_type.stat.xls',sep='\t',header=T)
+
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Sample name</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">Total genes</font>**: <font face="Arial">the total number of genes annotated in the full-length transcriptome.</font>
+- **<font face="Arial">SE</font>**: <font face="Arial">the proportion of genes involved in SE relative to the total annotated gene count.</font>
+- **<font face="Arial">MX</font>**: <font face="Arial">the proportion of genes involved in MX relative to the total annotated gene count.</font>
+- **<font face="Arial">RI</font>**: <font face="Arial">the proportion of genes involved in RI relative to the total annotated gene count.</font>
+- **<font face="Arial">A5</font>**: <font face="Arial">the proportion of genes involved in A5 relative to the total annotated gene count.</font>
+- **<font face="Arial">A3</font>**: <font face="Arial">the proportion of genes involved in A3 relative to the total annotated gene count.</font>
+- **<font face="Arial">AF</font>**: <font face="Arial">the proportion of genes involved in AF relative to the total annotated gene count.</font>
+- **<font face="Arial">AL</font>**: <font face="Arial">the proportion of genes involved in AL relative to the total annotated gene count.</font>
+
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/AS/","*pi.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.pi.png"="","file/Structure/AS//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.AS.pie.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='AS.pie',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+
+#data = read.table('file/as_type.stat.pie.txt',sep='\t')
+#df = data.frame("type"=data[,1], 'count'=data[,2])
+
+#fig <- plot_ly(df, labels = ~type, values = ~count, type = 'pie')
+#fig <- fig %>% layout(title = 'AS event statistics',
+  #       xaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE),
+ #        yaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE))
+
+#fig
+
+```
+<p class='mark'><font face="Arial">Figure 4.4.2 Overview of alternative splicing</font></p>
+
+&emsp;&emsp;<font face="Arial">For each alternative splicing type, the occurrences of alternative splicing sites and the transcripts generated through alternative splicing are tabulated. The summarized results are as follows.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.2.2 Variable splicing event outcomes</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/AS/as_event.result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Chr_id</font>**: <font face="Arial">the chromosome ID to which the gene is annotated.</font>  
+- **<font face="Arial">Gene_id</font>**: <font face="Arial">the gene ID where this alternative splicing occurs.</font>  
+- **<font face="Arial">Strand</font>**: <font face="Arial">the information on the gene's for forward or reverse strand, "+" reprensents forward strand and "-" represents reverse strand.</font>  
+- **<font face="Arial">Type</font>**: <font face="Arial">the type of alternative splicing.</font>  
+- **<font face="Arial">Alt_exon_pos</font>**: <font face="Arial">the start and end points of the exons involved in the alternative splicing (start-end).</font>  
+- **<font face="Arial">Alt_trans</font>**: <font face="Arial">the transcript in which this alternative splicing occurs.</font>  
+- **<font face="Arial">Total_trans</font>**: <font face="Arial">all transcript IDs supporting this alternative splicing event.</font>  
+
+### <font face="Arial">Alternative PolyAdenylation</font>
+
+&emsp;&emsp;<font face="Arial">In eukaryotes, polyadenylation is part of the process that produces mature mRNA after translation, which forms a poly(A)  tail consisting of multiple adenosine monophosphates to the 3' end of a transcript. Many protein-coding genes have several polyadenylation sites which enables a gene to code more than one kinds of transcripts with different 3' end sequences. This phenomenon is called alternative polyadenylation (APA). On the other hand, the length of the 3' untranslated region (3'UTR) is influenced by polyadenylation, which usually contains binding sites for microRNAs. The poly(A) tail is  important for the nuclear export, translation, and stability of mRNA.  TAPIS is used to uncover the Alternative polyadnenylation sites for the isoforms.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.3.1 Alternative polyAdenylation summary</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/APA/APA.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">GeneID</font>**: <font face="Arial">gene ID.</font>
+- **<font face="Arial">Strand</font>**: <font face="Arial">the information on the gene's for forward or reverse strand. "+" represents forward strand and "-" represents reverse strand.</font>
+- **<font face="Arial">Aligned reads</font>**: <font face="Arial">reads number.</font>
+- **<font face="Arial">Num sites</font>**: <font face="Arial">the APA site count.</font>
+- **<font face="Arial">Locations</font>**: <font face="Arial">the APA site.</font>
+- **<font face="Arial">Distance</font>**: <font face="Arial">the maximum distance between APA loci.</font>
+- **<font face="Arial">Each_site_of_reads</font>**: <font face="Arial">the read count for each APA site.</font>
+
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/APA/","*.polyA.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.polyA.png"="","file/Structure/APA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.polyA.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.polyA',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/all_samples.polyA_stat.out',sep="\t", header = TRUE)
+
+#type = data$polyA
+#count =  data$genes_num
+
+#p <- ggplot(data,aes(x=type, y=count, fill=type ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=type)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted")) + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + labs(x = "Poly(A) sites ", y = "Gene Number") + ggtitle("Poly A Statistics")
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.3.1 Distribution of polyadenylation sites</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis represents the number of variable polyadenylation sites, while the y-axis represents the number of genes.</font></p>
+
+&emsp;&emsp;<font face="Arial">Based on the statistical results of poly(A), select the main poly(A) site information. The selection criteria are: (1) the gene has at least ten FLNC transcripts; (2) the poly(A) site has at least 5 FLNC transcripts; (3) the difference in usage rates between the top-ranking poly(A) site and the second-ranking site is at least 10%. The statistical results are presented below:</font>
+
+<p class='mark'><font face="Arial">Table 4.4.3.2 Statistics of the primary polyadenylation site utilization</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/APA/polyA_major_summary.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">GeneID</font>**: <font face="Arial">gene ID</font>  
+- **<font face="Arial">Strand</font>**: <font face="Arial">strand.</font>  
+- **<font face="Arial">Aligned_reads</font>**: <font face="Arial">read count.</font>  
+- **<font face="Arial">Num_sites</font>**: <font face="Arial">the APA site count.</font>  
+- **<font face="Arial">Usage_of_first</font>**: <font face="Arial">the utilization rate of the primary polyadenylation site.</font>  
+- **<font face="Arial">Usage_of_second</font>**: <font face="Arial">the second polyadenylation site utilization rate.</font>  
+- **<font face="Arial">Diff_value(%)</font>**: <font face="Arial">the disparity between the utilization of the first and the utilization of the second.</font>  
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/Structure/APA/major/","*.major_polyA.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.major_polyA.png"="","file/Structure/APA/major//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.4.3.2 Bos plot of the predominant polyadenylation site utilization</font>
+<p class='mark'><font face="Arial">Note: The x-axis represents the quantity of poly(A) sites for each gene and the y-axis indicates the predominant poly(A) utilization rate.</font></p>
+
+
+### <font face="Arial">Analysis of Novel Genes and Transcripts</font>
+
+**<font face="Arial">New gene prediction</font>**:<font face="Arial">Based on the mapping results of transcripts to the reference genome, reads that align to unannotated regions in the GTF (Gene Transfer Format) file of the reference genome are defined as novel genes.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.4.1 The result of predicted novel genes</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/transcripts/NovoGene.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">GeneID</font>**: <font face="Arial">gene ID.</font>
+- **<font face="Arial">Chromosome</font>**: <font face="Arial">chromosome ID.</font>
+- **<font face="Arial">Start</font>**: <font face="Arial">transcription start site.</font>
+- **<font face="Arial">End</font>**: <font face="Arial">transcription end site.</font>
+- **<font face="Arial">Strand</font>**: <font face="Arial">positive and negative strands.</font>
+- **<font face="Arial">Isoforms</font>**: <font face="Arial">Number of transcripts. </font>
+
+**<font face="Arial">New Transcript Prediction</font>**:<font face="Arial">Based on the mapping results of transcripts to the reference genome, transcripts with structures differing from those in the reference genome GTF file are defined as novel transcripts.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.4.2 Result of novel transcript predictions</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/transcripts/NovoTranscript.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">GeneID</font>**: <font face="Arial">gene ID.</font>
+- **<font face="Arial">IsoformID</font>**: <font face="Arial">transcript ID.</font>
+- **<font face="Arial">Chromosome</font>**: <font face="Arial">chromosome ID.</font>
+- **<font face="Arial">Start</font>**: <font face="Arial">start site.</font>
+- **<font face="Arial">End</font>**: <font face="Arial">end site.</font>
+- **<font face="Arial">Strand</font>**: <font face="Arial">positive and negative strands.</font>
+- **<font face="Arial">Exon_number</font>**: <font face="Arial">the number of exons. </font>
+
+### <font face="Arial">Novel Gene Functional Annotation</font>
+
+&emsp;&emsp;<font face="Arial">In order to investigate the functional information of novel genes, functional annotation of the novel genes is performed in seven major databases (NR, NT, Pfam, KOG/COG, SwissProt, KEGG, GO). The statistical results are presented in the figure below.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/Novel_anno/","*.all.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.all.anno.png"="","file/Structure/Novel_anno//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Novelgene.anno.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgene.anno',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/Novelgene.anno.xls',sep="\t", header = TRUE)
+
+#database = data$Database
+#count =  data$Annotation_num
+
+#p <- ggplot(data,aes(x=database, y=count, fill=database ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=database)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Database',y='Annotation Number') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + ggtitle("Novelgene Annotation")
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.5 The annotated results from seven major databases</font></p>
+
+- **<font face="Arial">NR</font>**: <font face="Arial">the number of annotated transcripts in the NR database.</font>
+- **<font face="Arial">SwissProt</font>**: <font face="Arial">the number of annotated transcripts in the SwissProt database.</font>
+- **<font face="Arial">KEGG</font>**: <font face="Arial">the number of annotated transcripts in the KEGG database.</font>
+- **<font face="Arial">KOG</font>**: <font face="Arial">the number of annotated transcripts in the KOG/COG database.</font>
+- **<font face="Arial">GO:</font>**: <font face="Arial">the number of annotated transcripts in the GO database.</font>
+- **<font face="Arial">NT</font>**: <font face="Arial">the number of annotated transcripts in the NT database.</font>
+- **<font face="Arial">Pfam</font>**: <font face="Arial">the number of annotated transcripts in the Pfam database.</font>
+- **<font face="Arial">All in Databases</font>**: <font face="Arial">the total number of annotated transcripts across all databases.</font>
+- **<font face="Arial">One in Databases</font>**: <font face="Arial">at least one database annotation has successfully annotated the number of transcripts.</font>
+- **<font face="Arial">Total Annotation</font>**: <font face="Arial">the number of all transcripts.</font>
+
+
+#### <font face="Arial">NR Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The Non-Redundant Protein Database (NR), established and maintained by the National Center for Biotechnology Information (NCBI), represents a comprehensive repository of non-redundant protein sequences. its annotations encompass species-specific information, facilitating taxonomical classification. Leveraging NR database annotations affords access to functional insights into the genes of the respective species.The annotation results are classified as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/Novel_anno/","*.nr.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.nr.anno.png"="","file/Structure/Novel_anno//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Novelgene.nr.anno.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgene.nr.anno',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data <-read.table("file/Novelgene.NR_P.nr.top20.species.xls",header=T,sep='\t')
+
+#colnames(data)<-c("Rank","Species","Gene_number")
+
+
+#label_number = factor(data$Rank)
+#count = data$Gene_number
+#lable<-paste(data$Rank,':',data$Species)
+
+#p <- ggplot(data,aes(x=label_number,y=count,fill=lable))+geom_bar(stat="identity")+scale_fill_discrete(breaks=lable)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Species',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.5.1 Annotation of NR database</font></p>
+<p class="mark"><font face="Arial">Note: the x-axis represents the species ID, while the y-axis represents the number of annotated genes.</font></p>
+
+#### <font face="Arial">GO Annotation</font>
+
+&emsp;&emsp;<font face="Arial"></font>GO (Gene Ontology) is the established standard for gene function annotation. The GO provides controlled vocabularies to classify different gene functions: Biological Process (BP), Molecular Function (MF) and Cellular Component (CC).  GO term is the basic unit of GO system. Each term has a unique identifier. The relationship between the GO term of each ontology can form a Directed Acyclic Topology. More details could be found from the website: Gene Ontology Resource. Novel genes and novel isoforms detected by Transcriptome analysis are annotation with GO terms and the annotation results are classified as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/Novel_anno/","*.GO_classification_bar.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.GO_classification_bar.png"="","file/Structure/Novel_anno//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Novelgene.GO_classification_bar.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgene.GO',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+#library(reshape2)
+
+#data = read.table('file/Novelgene.GO_classification_count.txt',sep="\t",skip=1)
+#df = data[,-1]
+#names(df) <- c("label","GO","number")
+#df = melt(df,id.vars=c("label","GO"))
+#df <- transform(df,label=paste(label,"  ",sep=""))
+#ymax = max(df$value)*1.2
+#p<-ggplot(df, aes(x=label,fill=GO,y=value)) + geom_bar(stat='identity',position="dodge") +
+#    theme_classic() + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + facet_grid(.~GO,shrink=F,scales='free',space='free') +
+#    xlab("") + ylab("Number of genes")+
+#        ggtitle("Gene Function Classification (GO)
+#")+coord_cartesian(ylim=c(0,ymax*1.1)) + scale_y_continuous(breaks=pretty(1:ymax))+theme(legend.position="none")
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.5.2 GO annotation classification</font></p>
+
+<p class="mark"><font face="Arial">Note: The x-axis represents the next term of GO terms for the three main categories of GO, and the y-axis represents the number of genes annotated to this term (including the sub-terms of the term). The three different classifications represent the three fundamental classifications of GO terms (from left to right: biological process, cellular component, molecular function).</font></p>
+
+#### <font face="Arial">KOG/COG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">KOG/COG, short for Cluster of Orthologous Groups of proteins, are divided into two categories: one is the prokaryotic organism database, commonly referred to as the COG database; the other is the eukaryotic organism database, generally known as the KOG database. This database is created and is maintained by NCBI, and is constructed based on the evolutionary relationships of encoded protein systems in complete genomes of bacteria, algae, and eukaryotes. By aligning a protein sequence to a specific KOG/COG, which is composed of orthologous sequences, one can infer the function of that sequence. The KOG/COG database can be classified into a total of twenty-six functional categories, and the annotation results of the KOG/COG database are as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/Novel_anno/","*.KOG.class.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.KOG.class.png"="","file/Structure/Novel_anno//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Novelgene.KOG.class.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgene.KOG',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#dat<-read.table('file/Novelgene.KOG.class.catalog',header=T,sep='\t')
+
+
+#colnames(dat)<-c("Functional_class","Class_description","Gene_number")
+#Functional_class = dat$Functional_class
+#Gene_number = dat$Gene_number
+#type = paste(dat$Functional_class,':',dat$Class_description)
+
+#p <- ggplot(dat,aes(x=Functional_class,y=Gene_number,fill=type))+geom_bar(stat="identity")+theme(legend.title=element_blank(),legend.text = element_text(size = 8))+labs(x='Function class',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.5.3 Annotation of KOG/COG database</font></p>
+<p class="mark"><font face="Arial">Note: The x-axis denotes the names of the twenty-six groups of KOG/COG, while the y-axis represents the proportion of genes annotated to each group compared to the total number of annotated genes.</font></p>
+
+#### <font face="Arial">KEGG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The full name of KEGG is the Kyoto Encyclopedia of Genes and Genomes. It is a database that performs systematic analysis of the metabolic pathways of gene products and compounds within cells, as well as the functions of these gene products. KEGG integrates data from various aspects such as genomics, chemical molecules, and biochemical systems, including metabolic pathways (KEGG PATHWAY), drugs (KEGG DRUG), diseases (KEGG DISEASE), functional models (KEGG MODULE), gene sequences (KEGG GENES), and genomes (KEGG GENOME), among others. The KO (KEGG ORTHOLOG) system links various KEGG annotation systems together, and KEGG has established a comprehensive KO annotation system, which can complete functional annotation of the genome or transcriptome of new species. After annotating genes with KO, they can be classified according to the KEGG metabolic pathways in which they participate.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/Novel_anno/","*.consensus.kegg.num.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus.kegg.num.png"="","file/Structure/Novel_anno//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Novelgene.consensus.kegg.num.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgene.kegg',height=450,width='95%') + settings(dots=F)
+```
+<p class='mark'><font face="Arial">Figure 4.4.5.4 KEGG Metabolic pathway classification </font></p>
+<p class="mark">Note: The numbers on the bar graph represent the number of annotated genes. The y-axis represents the codes of level 1 functional categories, with their explanations detailed in the corresponding legend.</p>
+
+#### <font face="Arial">Pfam Annotation</font>
+
+&emsp;&emsp;<font face="Arial">Pfam is a widely utilized protein family database, encompassing over 13,000 confirmed protein families. This database comprises two entities: a high-quality, confirmed Pfam-A database, and a supplementary Pfam-B database that is automatically annotated using the ADDA algorithm. Annotation results are obtained by simultaneously annotating data in both the Pfam-A and Pfam-B databases. The detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file directory</font>:  
+&emsp;&emsp;<font face="Arial">*_Result_XXXX/04.Structure/04.Annotation/Novel_anno/Sample/Pfam/</font>  
+
+#### <font face="Arial">SwissProt Annotation</font>
+
+&emsp;&emsp;<font face="Arial">It's a high quality protein sequence database, which brings together experimental results, computed features and scientific  conclusions. More details could be found from the following website:Uniprot EMBL-EBI.  Diamond is used to annotate novel genes and novel isoforms to Swissprot Database, the detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog:</font>  
+&emsp;&emsp;<font face="Arial">*_Result_XXXX/04.Structure/04.Annotation/{Unmap_anno|Iso_anno}/Sample/SwissProt/</font>
+
+#### <font face="Arial">NT Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The official nucleotide sequence database of the National Center for Biotechnology Information (NCBI) encompasses nucleotide sequences from GenBank, EMBL, and DDBJ. The data has been aligned and annotated against the database, and the detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file directory</font>:   
+&emsp;&emsp;<font face="Arial">*_Result_XXXX/04.Structure/04.Annotation/Novel_anno/Sample/NT/</font>
+
+### <font face="Arial">Transcription Factor Analysis</font>
+
+
+&emsp;&emsp;<font face="Arial"> Transcription factor (TF) (or sequence-specific DNA-binding factor) is a protein that controls the rate of transcription of genetic information from DNA to messenger RNA, by binding to a specific DNA sequence.Use iTAK software for plant transcription factor prediction during analysis.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.6 The statistical results of plant transcription factors.</font></p>
+
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/TF/TF.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Gene id</font>**: <font face="Arial">gene id</font>///animal
+- **<font face="Arial">TF_ID</font>**: <font face="Arial">transcription factor ID.</font>///plant
+- **<font face="Arial">Family</font>**: <font face="Arial">family name of transcription factor.</font>  
+- **<font face="Arial">Type</font>**: <font face="Arial">component type, divided into transcription factor and transcriptional regulator.</font>///plant
+- **<font face="Arial">Hyperlink</font>**: <font face="Arial">the link of transcription factor information. </font>///plant
+
+&emsp;&emsp;<font face="Arial">The analysis results will be presented in a bar graph, displaying the top thirty transcription factor families annotated with the largest number of transcripts. The results are as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/TF/","*.TF.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.TF.png"="","file/TF//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.TF.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.TF',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/tf_stat_30.out',sep="\t", header = TRUE)
+
+#type = data$tf
+#count =  data$num
+
+#p <- ggplot(data,aes(x=type, y=count, fill=type ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=type)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Transcript Family',y='Number of TF') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5))
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.6 TF analysis</font></p>
+
+<p class='mark'><font face="Arial">Note: The The x-axis represents different transcription factor families; The y-axis represents the number of TFs</font></p>
+
+### <font face="Arial">LncRNA Prediction and Analysis</font>
+
+&emsp;&emsp;<font face="Arial">Most RNA prediction methods are based on alignment, either pairwise alignment to search for protein evidence or multiple alignments to calculate phylogenetic conservation score (such as CPC, PhyloCSF and RNACode). </font>
+
+&emsp;&emsp;<font face="Arial">The prediction of long non-coding RNAs (LncRNAs) is based on the high conservation, which is represented by identified transcripts. These transcripts include protein coding RNA and short housekeeping/regulatory RNAs such as snRNAs, snoRNA and tRNA. However, most lncRNAs are less conserved and tend to be lineage specific which greatly limit the discriminative capability of alignment-based methods. Additionally, a large number of protein-coding genes may have alternatively spliced isoforms transcribed from alternative promoters. Homology search approaches lack sensitivity to distinguish lncRNAs from protein-coding transcript.</font>
+
+
+<img class="normal1" style="width:40%;" src="src/LncRNA.pipe.png">
+<p class="mark"><font face="Arial">Figure 4.4.7 The workflow for predicting  LncRNAs</font></p>
+
+#### <font face="Arial">The Prediction of LncRNA</font>
+
+&emsp;&emsp;<font face="Arial">The number of noncoding transcripts predicted by various software tools is depicted in a Venn diagram, providing an intuitive display of both the shared and unique noncoding transcripts predicted by each method. To ensure the accuracy of the predictions, the shared results among these software tools are ultimately selected for subsequent analysis. The overlapping predicted results are depicted in the Venn diagram below:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.venn.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.venn.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncVenn',height=450,width='95%') + settings(dots=F)
+```
+<p class='mark'><font face="Arial">Figure 4.4.7.1 Venn diagram of LncRNA prediction results</font></p>
+
+#### <font face="Arial">LncRNA Classification</font>
+
+&emsp;&emsp;<font face="Arial">After filtering, lncRNAs are classified based on their genomic positions, and the distribution is shown to display the proportions.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.lncRNA_classification.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.lncRNA_classification.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.lncRNA_classification.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncClassification',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+
+#data = read.table('file/lnc.stat',sep='\t')
+#df = data.frame("type"=data[,1], 'count'=data[,2])
+
+#fig <- plot_ly(df, labels = ~type, values = ~count, type = 'pie')
+#fig <- fig %>% layout(title = 'lncRNA Classification',
+#         xaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE),
+#         yaxis = list(showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE))
+
+#fig
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.7.2 LncRNA classification result diagram</font></p>
+
+#### <font face="Arial">Comparison Analysis of the Lengths of LncRNA and mRNA</font>
+
+&emsp;&emsp;<font face="Arial">Generate length distribution density plots for mRNA and the predicted novel lncRNA. The results are displayed in the figure.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.length.density.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.length.density.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.density.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncDensity',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+
+#df <- read.table("file/lnc.isoform.stat.xls",header = T,sep="\t")
+
+#xLength = df$length
+#fillType = df$type
+
+#p <- ggplot(df, aes(x=xLength, fill=fillType)) + geom_density(alpha=0.5)+labs(x="Transcript length",y="Density",fill="")+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=0.8, color="black",size=14), axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=14), plot.title = element_text(color="black", vjust=1,size=14))+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_x_continuous(limits=c(0,max(df$length)),breaks=seq(0,max(df$length), by=2000))+
+#coord_cartesian(expand = F)
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.7.3 Length distribution of LncRNA and mRNA</font></p>
+
+#### <font face="Arial">Comparison of Exon Numbers of LncRNA and mRNA</font>
+
+&emsp;&emsp;<font face="Arial">Compare the number of exons in mRNA and predicted novel lncRNA. The results are illustratd in the figure.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.isoform_exon.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoform_exon.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.isoform_exon.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncIsoformExon',height=450,width='95%') + settings(dots=F)
+#library(plotly)
+#library(ggplot2)
+
+#df <- read.table("file/lnc.isoform.exon.stat.xls",header = T,sep="\t")
+#df$exon_number <- factor(df$exon_number,levels=c('1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','>20'))
+#p <- ggplot(data = df,aes(x = exon_number, y = isoform_ratio,fill=isoform_type))+
+#geom_bar(stat = 'identity', position = 'dodge',width = 0.7)+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=1, color="black",size=14),axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=16), plot.title = element_text(color="black", vjust=1,size=16)) + guides(fill = guide_legend(title="")) +
+#labs(x="Number of exons",y="Percentage of transcripts")+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_y_continuous(limits=c(0,1),breaks=seq(0,1, by=0.2),expand =c(0,0))
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.7.4 Results of the number of exons included in LncRNA and mRNA</font></p>
+
+### <font face="Arial">Fusion Transcript</font>
+
+&emsp;&emsp;<font face="Arial">A fusion gene is defined as a gene that is made by the joining parts of two genes, resulting in their transcription and translation as a single unit. Fusion transcripts are commonly observed in cancer cells, and the detection of fusion transcripts is part of routine diagnostic test of certain cancer types. The analysis principle for detecting fusion genes is as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/fusion/","*.circos.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.circos.png"="","file/Structure/fusion//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.circos.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.circos',height=450,width=450) + settings(dots=F)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.8 Gene structure analysis results</font></p>
+
+<p class='mark'><font face="Arial">Note: The circos plot is arranged from the outermost to the innermost as follows:</font></p>
+
+1.<font face="Arial"> Chromosome sequence.</font>  
+2.<font face="Arial"> Alternative splicing sites (stacked bar graph, with different colors representing different types of alternative splicing: light blue for RI, green for A3, yellow for A5, purple for SE, red for MX, brown for AF, and dark blue for AL).</font>  
+3.<font face="Arial"> APA site.</font>  
+4.<font face="Arial"> Distribution of new transcripts, where the density increases as the color tends towards red.</font>  
+5.<font face="Arial"> Distribution of new genes, where the density increases as the color tends towards red.</font>  
+6.<font face="Arial"> Density distribution of lncRNAs.</font>  
+7.<font face="Arial"> Fusion genes, indicated by purple lines (shared) and yellow lines (distinct) representing gene fusions on different chromosomes.</font>
+

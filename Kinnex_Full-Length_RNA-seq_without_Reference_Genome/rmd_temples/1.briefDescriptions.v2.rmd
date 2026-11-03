@@ -1,0 +1,32 @@
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('file/project_info.xls',sep='\t',header=T)
+kable(data, table.attr = "class=\"nowrap\"","html") %>%
+kable_styling(bootstrap_options=c("striped","hover","condensed"))
+```
+
+
+# Background
+
+***
+
+## Introduction
+
+***
+
+&emsp;&emsp;<font face="Arial">Although next-generation sequencing based RNA Sequencing (RNA-seq) has become an important approach to study gene expression profiles and characterize gene structure, there are limitations for this technique to depict reliable landscape of transcript isofrms. Short reads cannot span to full-length transcripts unless assembled by an assembly software. Moreover, short reads assembly is subject to errors which make them less accurate in differentiating alternative-splicing transcripts.The SMRT  (Single Molecule Real-Time) sequencing technology from Pacific Biosciences (PacBio) is able to sequence the full-length transcript in real time — eliminating the need for transcriptome reconstruction by a bioinformatic analysis software based on  isoform-inference algorithms. The full-length Isoform Sequencing (Iso-Seq) powered by PacBio SMRT sequencing technology enables accurate detection of isoforms structure.</font>
+
+## Iso-Seq Advantages
+
+***
+
+&emsp;&emsp;<font face="Arial">PacBio SMRT sequencing can be applied to transcriptome study (Iso-Seq), for its following advantages:</font>
+
+(1) <font face="Arial">Full-length transcript sequences can be obtained directly without the need for transcript assembly.</font>
+
+(2) <font face="Arial">Iso-Seq helps to discover more novel genes, novel isoforms, fusion-trasncripts.</font>
+
+(3) <font face="Arial">Iso-Seq provides more accurate information about homologous gene, allele expression, open reading frame prediction, alternative polyadenylation (APA), and superfamily genes.</font>
+
+

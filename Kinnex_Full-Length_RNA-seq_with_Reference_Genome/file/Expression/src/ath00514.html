@@ -1,0 +1,44 @@
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<title>ath00514</title>
+<style type="text/css">
+<!--
+area {cursor: pointer;}
+-->
+</style>
+
+<script type="text/javascript" src="jquery.min.js"></script>
+</head>
+<body>
+<img src="ath00514.png" usemap="#mapdata" border="0" />
+
+<div><span class='maps'><img class='maps' src='bg_red.png' style='top:272px;left:827px;width:47px;height:18px;position:absolute;' usemap='#map_0'><map name='map_0'><area coords="0,0,47,18" href="http://www.kegg.jp/dbget-bin/www_bget?ath:AT1G17270+ath:AT1G53770+ath:AT5G50420" shape="poly" title="AT1G17270, AT1G53770, AT5G50420">
+</area>
+</map></span> <span style='display:none;'><ul><li>ath:AT5G50420</li><ul><li><font color="red">Up regulated genes</font></li><ul><font color="red">PH02Gene46938(0.89965)</font></ul></ul></ul></span></div><div><span class='maps'><img class='maps' src='bg_green.png' style='top:153px;left:584px;width:47px;height:18px;position:absolute;' usemap='#map_1'><map name='map_1'><area coords="0,0,47,18" href="http://www.kegg.jp/dbget-bin/www_bget?ath:AT3G04240" shape="poly" title="AT3G04240 (SEC)">
+</area>
+</map></span> <span style='display:none;'><ul><li>ath:AT3G04240</li><ul><li><font color="green">Down regulated genes</font></li><ul><font color="green">PH02Gene04907(-0.77296)</font></ul></ul></ul></span></div>
+<div id="Detail" style=" display:none;position: fixed; left: 25%; top: 0px; width: 50%; border: 3px solid rgb(167, 201, 66); background-color: rgb(239, 254, 193); opacity: 0.95; font-size: 12px; padding-right: 20px;">	
+	<div style="cursor: pointer; position: absolute;top:5px; right: 5px; color: #7a9c14;" onclick="$('#Detail').hide();" title="close">Close</div>
+</div>
+
+<map name="mapdata">
+ <area coords="0,0,47,18" href="http://www.kegg.jp/dbget-bin/www_bget?ath:AT1G17270+ath:AT1G53770+ath:AT5G50420" shape="poly" title="AT1G17270, AT1G53770, AT5G50420">
+ </area>
+ <area coords="0,0,47,18" href="http://www.kegg.jp/dbget-bin/www_bget?ath:AT3G04240" shape="poly" title="AT3G04240 (SEC)">
+ </area>
+ <area coords="40,45,373,70" href="http://www.kegg.jp/dbget-bin/www_bget?ath00514" onmouseout="hideMapTn()" onmouseover='popupTimer("ath00514", "ath00514: Other types of O-glycan biosynthesis", "#ffffff")' shape="rect" title="ath00514: Other types of O-glycan biosynthesis">
+ </area>
+</map>
+
+
+<script type="text/javascript" >
+		$("span.maps").bind("mouseover",function(){
+			$("#Detail ul").remove();
+			$("#Detail").prepend($(this).siblings("span").html());
+			console.log($("#Detail").html());
+			$("#Detail").show();
+			});
+</script>
+</body>
+</html>

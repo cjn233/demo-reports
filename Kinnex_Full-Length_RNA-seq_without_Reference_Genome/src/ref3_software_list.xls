@@ -1,0 +1,22 @@
+Analysis content	Software and Version	Parameter	Remark	software link
+Raw data processing and analysis	SMRT-Link V25.1	default parameters	Recognition of full-length non-chimeric (FLNC) transcripts and removal of redundancy	https://www.pacb.com/support/software-downloads
+Transcript correction	LoRDEC V0.7	-k 23；-s 3	Second-generation data correction	http://atgc.lirmm.fr/lordec
+Database Function Notes	Diamond blastx V0.8.36	–more-sensitive -k 10；-e 1e-5；-f 6；-p 4	NR, KOG/COG, Swiss-prot, KEGG	https://github.com/bbuchfink/diamond
+Database Function Notes	ncbi-blast+ blastn V2.7.1	-outfmt 6；-evalue 1e-5；-max_target_seqs 10；-num_threads 4	NT Notes	ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/
+Database Function Notes	Hmmscan V3.1b2	–acc；–domtblout	Pfam Notes	http://hmmer.org/download.html
+Gene structure analysis	pbmm2 v1.13.1(with minimap2 v2.26)	--preset ISOSEQ；--sort	Reference Genome Alignment	https://github.com/PacificBiosciences/pbmm2.git
+Gene structure analysis	pigeon v1.2.0	default parameters	Transcript Structure Identification	https://isoseq.how/classification/pigeon.html
+Gene structure analysis	SUPPA V2.3	default parameters	Alternative splicing identification	https://bitbucket.org/regulatorygenomicsupf/suppa
+Transcription factor identification	Plants: iTAK V1.7a	-f 3F	Transcription factor identification	https://github.com/kentnf/iTAK/
+Transcription factor identification	Animal: AnimalTFDB V2.0	default parameters	Transcription factor identification	http://bioinfo.life.hust.edu.cn/AnimalTFDB/
+LncRNA analysis	CPC2 V0.1	default parameters	Coding Potential Prediction	http://cpc.cbi.pku.edu.cn/
+LncRNA analysis	CNCI V2	default parameters	Coding Potential Prediction	https://github.com/www-bioinfo-org/CNCI
+LncRNA analysis	PLEK V1.2	default parameters	Coding Potential Prediction	https://sourceforge.net/projects/plek/
+LncRNA analysis	PfamScan V1.6	default parameters	Protein domain detection	https://www.ebi.ac.uk/seqdb/confluence/display/THD/PfamScan
+Fusion Gene Detection	GMAP v2017-06-20	--max-intronlength-ends 50000；-f 4；-z sense_force；-n 0	Fusion Gene Detection	http://research-pub.gene.com/gmap/
+RNA-Seq Alignment and Quantification	minimap2 2.28-r1209	-ax splice:hq -uf -t 8 -O6,24  -B4	Alignment	https://github.com/lh3/minimap2
+RNA-Seq Alignment and Quantification	IsoQuant V3.3	default parameters	Quantification	https://github.com/ablab/IsoQuant
+Differential Expression Analysis	DEseq v1.10.1	qvalue < 0.05	with biological replicates included	http://www.bioconductor.org/packages/release/bioc/html/DESeq.html
+Differential Expression Analysis	DEGseq v1.12.0	|log2(FoldChange)| > 1 & qvalue < 0.005	without biological replicates included	http://www.bioconductor.org/packages/release/bioc/html/DEGseq.html
+GO Enrichment	GOSeq V1.10.0	Corrected P-Value<0.05	GO Enrichment	http://www.bioconductor.org/packages/release/bioc/html/goseq.html
+KEGG Enrichment	KOBAS v3.0	Corrected P-Value<0.05 	KEGG Enrichment	http://kobas.cbi.pku.edu.cn/download.php

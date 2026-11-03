@@ -1,0 +1,1308 @@
+---
+title: <center>**Iso-Seq without Reference Genome (PacBio) (WBI)**</center>
+csl: rmd_temples/china-national-standard-gb-t-7714-2015-numeric.csl
+output:
+  html_document:
+    css: css/styles.css
+    df_print: paged
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: cerulean
+    includes:
+      in_header: css/header.html
+---
+
+```{r setup, include=FALSE}
+# set global chunk options
+library(knitr)
+
+# description of echo
+opts_chunk$set(echo=FALSE)
+
+# description of warning
+opts_chunk$set(warning=FALSE)
+
+# description of message
+opts_chunk$set(message=FALSE)
+
+# description of include
+#opts_chunk$set(include=FALSE)
+
+# description of cache
+#opts_chunk$set(cache=TRUE)
+```
+
+
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('file/project_info.xls',sep='\t',header=T)
+kable(data, table.attr = "class=\"nowrap\"","html") %>%
+kable_styling(bootstrap_options=c("striped","hover","condensed"))
+```
+
+
+# Background
+
+***
+
+## Introduction
+
+***
+
+&emsp;&emsp;<font face="Arial">Although next-generation sequencing based RNA Sequencing (RNA-seq) has become an important approach to study gene expression profiles and characterize gene structure, there are limitations for this technique to depict reliable landscape of transcript isofrms. Short reads cannot span to full-length transcripts unless assembled by an assembly software. Moreover, short reads assembly is subject to errors which make them less accurate in differentiating alternative-splicing transcripts.The SMRT  (Single Molecule Real-Time) sequencing technology from Pacific Biosciences (PacBio) is able to sequence the full-length transcript in real time — eliminating the need for transcriptome reconstruction by a bioinformatic analysis software based on  isoform-inference algorithms. The full-length Isoform Sequencing (Iso-Seq) powered by PacBio SMRT sequencing technology enables accurate detection of isoforms structure.</font>
+
+## Iso-Seq Advantages
+
+***
+
+&emsp;&emsp;<font face="Arial">PacBio SMRT sequencing can be applied to transcriptome study (Iso-Seq), for its following advantages:</font>
+
+(1) <font face="Arial">Full-length transcript sequences can be obtained directly without the need for transcript assembly.</font>
+
+(2) <font face="Arial">Iso-Seq helps to discover more novel genes, novel isoforms, fusion-trasncripts.</font>
+
+(3) <font face="Arial">Iso-Seq provides more accurate information about homologous gene, allele expression, open reading frame prediction, alternative polyadenylation (APA), and superfamily genes.</font>
+
+
+
+# <font face="Arial">Library and Sequencing</font>
+
+***
+
+## <font face="Arial">Sample Quality Control</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">Sample quality control methods are mentioned in the sample QC report.</font>
+
+
+## <font face="Arial">Library Construction, Quality Control and Sequencing</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">Synthesize cDNA strands using the Iso-Seq Express 2.0 kit, and then prepare the library using the Kinnex Full-Length RNA kit. The library preparation steps are as follows:</font>
+
+<img class="normal" style="width:450px;" src="src/library_construct.png">
+
+<p class='mark'><font face="Arial">Figure 2.2  Library construction workflow</font></p>
+
+&emsp;&emsp;<font face="Arial">The library’s concentration was quantified with Qubit and its insert size distribution was detected with the Agilent 2100 Bioanalyzer. Quantified libraries were pooled and sequenced on PacBio Revio systems, according to effective library concentration and data amount required.</font>
+
+
+
+# <font face="Arial">Bioinfomatics Workflow</font>
+
+***
+
+## <font face="Arial">Analysis Pipeline</font>
+
+***
+&emsp;&emsp;<font face="Arial">The two key components of PacBio SMRT Iso-Seq sequencing are the structural analysis of transcripts and the analysis of differentially expressed genes. The bioinformatics analysis pipeline is illustrated as follows.</font>
+
+<img class="normal1" style="width:750px;" src="src/analysis_pipe_noref3.png">
+
+<p class="mark"><font face="Arial">Figure 3.1 Bioinformatics workflow</font></p>
+
+
+
+# <font face="Arial">Result Display and Explanation</font>
+
+***
+
+## <font face="Arial">Analysis of Full-Length Transcripts</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">On the Revio platform, the sequences are directly obtained as HiFi reads. These HiFi reads are then filtered and processed using the software SMRTlink as follows:</font>
+
+1.<font face="Arial">Identify full-length non-chimera (FLNC) and non-full-length (nFL) sequences by classifying the circular consensus sequences (CCS) based on the presence of 5'-primer, 3'-primer, and poly-A tail.</font>  
+2.<font face="Arial">Cluster FLNC sequences from the same transcript using the hierarchical n*log(n) algorithm to obtain consensus sequences.</font>  
+
+### <font face="Arial">HiFi  Statistics</font>
+
+<p class='mark'><font face="Arial">Table 4.1.1 HiFi summary</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/ccs_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Read_base</font>**:<font face="Arial">the total base of segmented reads.</font>
+- **<font face="Arial">Read_Number</font>**:<font face="Arial">the number of segmented reads.</font>  
+- **<font face="Arial">Read_length(max)</font>**:<font face="Arial">the length of longest segmented read.</font>   
+- **<font face="Arial">Read_length(mean)</font>**:<font face="Arial">the average length of segmented read.</font>  
+- **<font face="Arial">Read_length(N50)</font>**:<font face="Arial"> the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>
+
+&emsp;&emsp;<font face="Arial">The length distribution of HiFi reads is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/SMRT/","*ccs_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.ccs_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/ccs_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0,10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15), panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "CCS Reads Length ", y = "Reads Number") + ggtitle("CCS Reads Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.1 The length distribution of S reads</font></p>
+
+
+### <font face="Arial">FLNC Statistics</font>
+
+&emsp;&emsp;<font face="Arial">In the SMRT analysis software, a read with both 3' and 5' primer sequences, as well as a poly(A) tail before the 3' primer sequence, is defined as full-length sequences (FL reads), while a read which lacks any of these three sequences is called non-full-length read. The non-chimeric sequence in a FL read is referred as Full-Length Non-Chimeric Read (FLNC).</font>
+
+<p class='mark'><font face="Arial">Table 4.1.2 The statistical outcomes for FLNC</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/flnc_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Read_base</font>**:<font face="Arial">the total base of FLNC reads.</font>
+- **<font face="Arial">Read_Number</font>**:<font face="Arial">the number of FLNC reads.</font>  
+- **<font face="Arial">Read_length(max)</font>**:<font face="Arial">the length of longest FLNC read.</font>   
+- **<font face="Arial">Read_length(mean)</font>**:<font face="Arial">the average length of FLNC read.</font>  
+- **<font face="Arial">Read_length(N50)</font>**:<font face="Arial"> the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>
+
+&emsp;&emsp;<font face="Arial">The length distribution of FLNC is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/SMRT/","*flnc_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.flnc_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/flnc_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0, 10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15),panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "FLNC Length", y = "Reads Number") + ggtitle("FLNC Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.2 The length distribution of FLNC</font></p>
+
+
+### <font face="Arial">Consensus Reads Statistics</font>
+
+&emsp;&emsp;<font face="Arial">The full-length transcriptome employs a hierarchical n*log(n) algorithm to cluster and eliminate redundancy of FLNC sequences of the same transcript, obtaining consensus sequences. Subsequently, the Arrow software corrects the obtained consensus sequences, resulting in polished consensus sequences for downstream analysis.</font>
+
+<p class='mark'><font face="Arial">Table 4.1.3 Statistics of polished consensus</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/SMRT/consensus_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**:<font face="Arial">sample name</font>  
+- **<font face="Arial">Consensus_number</font>**:<font face="Arial">the number of consensus reads.</font>  
+- **<font face="Arial">Min_length(bp)</font>**:<font face="Arial">the shortest polished consensus length.</font>  
+- **<font face="Arial"> Max_length(bp)</font>**:<font face="Arial">the longest polished consensus length.</font>  
+- **<font face="Arial">Mean_length(bp)</font>**:<font face="Arial">the average length of polished consensus.</font>  
+- **<font face="Arial">N50(bp)</font>**:<font face="Arial">the read length at which 50% of the bases are in reads longer than, or equal to, this value.</font>  
+
+&emsp;&emsp;<font face="Arial">The length distribution of polished consensus reads is depicted in the following histogram:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/SMRT/","*consensus_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus_distri.png"="","file/SMRT//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/consensus_distri.xls',header = TRUE)
+
+#p <- ggplot(data, aes(x = length, y = count)) + geom_col(fill = "DodgerBlue1", color = "DodgerBlue4")
+#p <- p + scale_x_continuous(limits = c(0, 10100.0), breaks = seq(0,10000, by = 1000), labels = c(seq(0, 10000, by = 1000)))
+#p <- p + scale_y_continuous(limits = c(0, max(data$count)*1.1))
+#p <- p + theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 0.8, color = "black", size = 10), axis.text.y = element_text(color = "black", size = 10), axis.title = element_text(color = "black", size = 15), plot.title = element_text(color = "black", vjust = 1, size = 15), panel.grid = element_line(linetype = "dashed"))
+#p <- p + theme(panel.border = element_rect(color = "black"))
+#p <- p + labs(x = "Consensus Reads Length ", y = "Reads Number") + ggtitle("Consensus Reads Length Distribution")
+#p <- p + theme(plot.title = element_text(hjust = 0.5))
+#p <- p+coord_cartesian(expand = F)
+
+#ggplotly(p)
+
+
+```
+
+<p class='mark'><font face="Arial">Figure 4.1.3 The length distribution of polished consensus</font></p>
+
+<font face="Arial">Note: The x-axis is the read length of polished consensus reads, and the y-axis is the number of  polished consensus reads.</font>
+
+
+&emsp;&emsp;<font face="Arial">Result file directory: XXX_Result_XXXX/01.SMRT</font>
+
+
+## Transcript De-redundancy and Comparative Analysis
+
+### Transcript De-redundancy
+
+***
+
+&emsp;&emsp;<font face="Arial">CD-HIT[[2]](#reference) software clusters sequences through sequence alignment, serving the purpose of clustering and comparing protein or nucleic acid sequences while eliminating redundant and similar sequences. This software employs a heuristic algorithm to rapidly identify highly similar fragments between sequences. Initially, all sequences are sorted by their length. Starting from the longest sequence, the first cluster is formed, and then sequences are processed sequentially. If the similarity between the new sequence and the representative sequence of an existing sequence class exceeds the set identity threshold, then add the new sequence to the existing cluster. Otherwise, form a new cluster. The software takes sequences in fasta format and outputs non-redundant representative sequences along with cluster information.</font>
+
+&emsp;&emsp;<font face="Arial">Transcript sequences, corrected for accuracy, are clustered and deduplicated based on 95% similarity. The length frequency distribution before and after deduplication is statistically analyzed, as shown in the table below:</font>
+
+<p class='mark'><font face="Arial">Table 4.2.1.1 Statistical table of length frequency distribution of transcripts before and after de-redundancy</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/interval_stat.xls',sep='\t',header=F)
+header <-c('Sample','Transcripts length interval','<500bp','500-1kbp','1k-2kbp','2k-3kbp','>3kbp','Total')
+names(data) <- header
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">Transcripts length interval</font>**: <font face="Arial">number of transcripts</font>
+- **<font face="Arial"><500bp</font>**: <font face="Arial">the number of transcripts less than 500bp</font>
+- **<font face="Arial">500-1kbp</font>**: <font face="Arial">the  number of transcripts within 500-1kbp</font>
+- **<font face="Arial">1k-2kbp</font>**: <font face="Arial">the number of transcripts within 1k-2kbp</font>
+- **<font face="Arial">2k-3kbp</font>**: <font face="Arial">the number of transcripts within 2k-3kbp</font>
+- **<font face="Arial">>3kbp</font>**: <font face="Arial">the number of transcripts greater than 3kbp</font>
+- **<font face="Arial">Total</font>**: <font face="Arial">total number of cluster sequences</font>
+
+<p class='mark'><font face="Arial">Note: "Number of Transcripts" refers to the results before redundancy removal, while "Number of Genes" refers to the results after redundancy removal.</font></p>
+
+&emsp;&emsp;<font face="Arial">After deduplication, the gene lengths are statistically analyzed, and the frequency distribution of gene lengths is shown in the graph below:</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/cdhit/","*unigene_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.unigene_distri.png"="","file/cdhit//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+<p class='mark'><font face="Arial">Figure 4.2.1.1 Gene length distribution chart</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the read length of unigenes, and the y-axis is the number of unigenes.</font></p>
+
+&emsp;&emsp;<font face="Arial">Statistics on the correspondence between genes and transcript numbers after deduplication are shown in Table 4.3.1.2.</font>
+
+<p class='mark'><font face="Arial">Table 4.2.1.2 Statistics table for the number of transcripts corresponding to genes</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/cluster_stat.xls',sep='\t',header=F)
+header <-c('Sample','1','2','3','4','5','6','7','8','9','10')
+names(data) <- header
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">1/2/3/4/5/6/7/8/9/≥10</font>**: the number of genes with an equal count of transcripts.
+
+&emsp;&emsp;<font face="Arial">A statistical chart depicting the correlation between the number of genes and transcripts after deduplication is shown below:</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/cdhit/","*cluster_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.cluster_distri.png"="","file/cdhit//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.2.1.2 Isoform number per gene</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the number of isoforms, and the y-axis is the number of genes.</font></p>
+
+&emsp;&emsp;<font face="Arial">Statistical distribution of sequence lengths after deduplication, as shown in Table 4.3.1.3:</font>
+
+<p class='mark'><font face="Arial">Table 4.2.1.3 Statistical table of sequence length distribution after redundancy removal</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/cdhit_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">Total_nucleotides</font>**: <font face="Arial">total nucleotide count of de-redundancy transcripts</font>
+- **<font face="Arial">Total_number</font>**: <font face="Arial">number of transcripts after de-redundancy</font>
+- **<font face="Arial">Mean_length</font>**: <font face="Arial">average transcript length after de-redundancy</font>
+- **<font face="Arial">Min_length</font>**: <font face="Arial">transcript minimum length after de-redundancy</font>
+- **<font face="Arial">Max_length</font>**: <font face="Arial">maximum length of transcripts after de-redundancy</font>
+- **<font face="Arial">N50/N90</font>**: <font face="Arial">the read length at which 50%/90% of the bases are in reads longer than, or equal to, this value</font>
+
+
+
+
+
+&emsp;&emsp;<font face="Arial">result file directory：*_Result_XXXX/03.CD-HIT</font>
+
+
+## Functional Annotation
+
+***
+
+### Functional Annotation
+
+&emsp;&emsp;<font face="Arial">To obtain comprehensive gene function information, gene function annotation is performed on sequences deduplicated using CD-HIT software, utilizing databases including Nr, Nt, Pfam, KOG/COG, Swiss-prot, KEGG, and GO.</font>
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/anno_software_list.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T) %>%
+column_spec(1,bold=T) %>%
+collapse_rows(columns=1:2)
+```
+&emsp;&emsp;<font face="Arial">The annotation status in the seven major databases is as illustrated in the following figure:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+#state_plots <- list.files("file","*.Unmapped.anno.png",full.names=TRUE)
+state_plots <-  paste0(list.files("file/Annotation/","*.all.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.all.anno.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#slickR(obj=state_plots,slideId='UnmappedAnnot',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/unmap.anno.xls',sep="\t", header = TRUE)
+
+#database = data$Database
+#count =  data$Annotation_num
+
+#p <- ggplot(data,aes(x = database, y = count, fill = database ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=database)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Database',y='Annotation Number') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + ggtitle("Unmap read Annotation")
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.1.1 Gene Function Annotation Number</font></p>
+<p class='mark'><font face="Arial">The annotations in the seven major databases are shown in the figure below:</font></p>
+
+- **<font face="Arial">NR</font>**: <font face="Arial">the number of annotated transcripts in the NR database.</font>
+- **<font face="Arial">SwissProt</font>**: <font face="Arial">the number of annotated transcripts in the SwissProt database.</font>
+- **<font face="Arial">KEGG</font>**: <font face="Arial">the number of annotated transcripts in the KEGG database.</font>
+- **<font face="Arial">KOG</font>**: <font face="Arial">the number of annotated transcripts in the KOG/COG database.</font>
+- **<font face="Arial">GO</font>**: <font face="Arial">the number of annotated transcripts in the GO database.</font>
+- **<font face="Arial">NT</font>**: <font face="Arial">the number of annotated transcripts in the NT database.</font>
+- **<font face="Arial">Pfam</font>**: <font face="Arial">the number of annotated transcripts in the Pfam database.</font>
+- **<font face="Arial">All in Databases</font>**: <font face="Arial">the total number of annotated transcripts across all databases.</font>
+- **<font face="Arial">One in Databases</font>**: <font face="Arial">the number of transcripts that successfully annotated to at least one database.</font>
+- **<font face="Arial">Total Annotation</font>**: <font face="Arial">the number of all transcripts.</font>
+
+&emsp;&emsp;<font face="Arial">A Venn diagram drawn using annotation results from five out of the seven major databases is shown as follows（NR, NT, KEGG, KOG/COG, GO):</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.anno.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.anno.venn.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.3.1.2 Gene Function Annotation Venn Diagram</font></p>
+<p class="mark"><font face="Arial">Note: The sum of the numbers within each large circle represents the number of transcripts annotated by that database. The overlapping parts of the circles indicate the transcript annotations shared between the databases.</font></p>
+
+### <font face="Arial">NR Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The Non-Redundant Protein Database (NR), established and maintained by the National Center for Biotechnology Information (NCBI), represents a comprehensive repository of non-redundant protein sequences. Its annotations encompass species-specific information, facilitating taxonomical classification. Leveraging NR database annotations affords access to functional insights into the genes of the respective species. The annotation results are classified as follows:</font>
+
+```{r}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.nr.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.nr.anno.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.nr.anno.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedNr',height=450,width='95%') + settings(dots=F)
+
+#library(ggplot2)
+#library(plotly)
+
+#data <-read.table("file/unmap.NR_P.nr.top20.species.xls",header=T,sep='\t')
+
+#colnames(data)<-c("Rank","Species","Gene_number")
+
+
+#label_number = factor(data$Rank)
+#count = data$Gene_number
+#lable<-paste(data$Rank,':',data$Species)
+
+#p <- ggplot(data,aes(x=label_number,y=count,fill=lable))+geom_bar(stat="identity")+scale_fill_discrete(breaks=lable)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Species',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.2 Annotation of NR database</font></p>
+<p class="mark"><font face="Arial"></font>Note: The x-axis represents the species ID, while the y-axis represents the number of annotated genes.</p>
+
+&emsp;&emsp;<font face="Arial">Result file directory：*_Result_XXXX/06.Annotation/Sample/NR/</font>
+
+### <font face="Arial">GO Annotation</font>
+
+&emsp;&emsp;<font face="Arial">GO (Gene Ontology) is the established standard for gene function annotation. The GO provides controlled vocabularies to classify different gene functions: Biological Process (BP), Molecular Function (MF) and Cellular Component (CC). GO term is the basic unit of GO system. Each term has a unique identifier. The relationship between the GO term of each ontology can form a Directed Acyclic Topology. More details could be found from the website: Gene Ontology Resource. Novel genes and novel isoforms detected by transcriptome analysis are annotation with GO terms and the annotation results are classified as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.GO_classification_bar.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.GO_classification_bar.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.GO_classification_bar.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedGo',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+#library(reshape2)
+
+#data = read.table('file/unmap.GO_classification_count.txt',sep="\t",skip=1)
+#df = data[,-1]
+#names(df) <- c("label","GO","number")
+#df = melt(df,id.vars=c("label","GO"))
+#df <- transform(df,label=paste(label,"  ",sep=""))
+#ymax = max(df$value)*1.2
+#p <- ggplot(df, aes(x=label,fill=GO,y=value)) + geom_bar(stat='identity',position="dodge") +
+ #   theme_classic() + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5)) + facet_grid(.~GO,shrink=F,scales='free',space='free') +
+  #  xlab("") + ylab("Number of genes")+
+   #     ggtitle("Gene Function Classification (GO)")+coord_cartesian(ylim=c(0,ymax*1.1)) + scale_y_continuous(breaks=pretty(1:ymax))+theme(legend.position="none")
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.3 GO annotation classification</font></p>
+<p class="mark"><font face="Arial">Note: The x-axis represents the sub-terms of GO terms for the three main categories of GO, and the y-axis represents the number of genes annotated to this term (including the sub-terms of the term). The three different classifications represent the three fundamental classifications of GO terms (from left to right: biological process, cellular component, molecular function).</font></p>
+
+&emsp;&emsp;<font face="Arial">result file directory：*_Result_XXXX/06.Annotation/Sample/GO/</font>
+
+### <font face="Arial">KOG/COG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">KOG/COG, short for Cluster of Orthologous Groups of proteins, are divided into two categories: one is the prokaryotic organism database, commonly referred to as the COG database; the other is the eukaryotic organism database, generally known as the KOG database. This database is created and is maintained by NCBl, and is constructed based on the evolutionary relationships of encoded protein systems in complete genomes of bacteria, algae, and eukaryotes. By aligning a protein sequence to a specific KOG/COG, which is composed of orthologous sequences, one can infer the function of that sequence.The KOG/COG database can be classified into a total of twenty-six functional categories, and the annotation results of the KOG/COG database are as follows:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.KOG.class.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.KOG.class.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.KOG.class.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedKOG',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#dat<-read.table('file/unmap.KOG.class.catalog',header=T,sep='\t')
+
+#colnames(dat)<-c("Functional_class","Class_description","Gene_number")
+#Functional_class = dat$Functional_class
+#Gene_number = dat$Gene_number
+#type = paste(dat$Functional_class,':',dat$Class_description)
+
+#p <- ggplot(dat,aes(x=Functional_class,y=Gene_number,fill=type))+geom_bar(stat="identity")+theme(legend.title=element_blank(),legend.text = element_text(size = 8))+labs(x='Function class',y='Number of matched genes')
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.3.4 Annotation of KOG/COG database</font></p>
+<p class="mark"><font face="Arial">Note: The x-axis denotes the names of the twenty-six groups of KOG/COG, while the y-axis represents the proportion of genes annotated to each group compared to the total number of annotated genes.</font></p>
+
+&emsp;&emsp;result file directory：*_Result_XXXX/06.Annotation/Sample/KOG/
+
+### <font face="Arial">KEGG Annotation</font>
+
+&emsp;&emsp;<font face="Arial">KEGG is the Kyoto Encyclopedia of Genes and Genomes. lt is a database that performs systematic analysis of the metabolic pathways of gene products and compounds within cells, as well as the functions of these gene products. KEGG integrates data from various aspects such as genomics, chemical molecules, and biochemical systems, including metabolic pathways (KEGG PATHWAY), drugs (KEGG DRUG), diseases (KEGG DISEASE), functional models (KEGG MODULE), gene sequences (KEGG GENES), and genomes (KEGG GENOME), among others. The KO (KEGG ORTHOLOG) system links various KEGG annotation systems together, and KEGG has established a comprehensive KO annotation system, which can complete functional annotation of the genome or transcriptome of new species. After annotating genes with KO, they can be classified according to the KEGG metabolic pathways in which they participate.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Annotation/","*.consensus.kegg.num.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus.kegg.num.png"="","file/Annotation//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Unmapped.consensus.kegg.num.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='UnmappedConsensus',height=450,width='95%') + settings(dots=F)
+
+```
+<p class='mark'><font face="Arial">Figure 4.3.5 KEGG Metabolic pathway classification</font></p>
+<p class="mark"><font face="Arial">Note: The numbers on the bar graph represent the number of annotated genes. The y-axis represents the codes of level 1 functional categories, with their explanations detailed in the corresponding legend.</font></p>
+
+### <font face="Arial">Pfam Annotation</font>
+
+&emsp;&emsp;<font face="Arial">Pfam is a widely utilized protein family database, encompassing over 13,000 confirmed protein families. This database comprises two entities: a high-quality, confirmed Pfam-A database, and a supplementary Pfam-B database that is automatically annotated using the ADDA algorithm. Annotation results are obtained by simultaneously annotating data in both the Pfam-A and Pfam-B databases. The detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/Pfam/</font>
+
+### <font face="Arial">SwissProt Annotation</font>
+
+&emsp;&emsp;<font face="Arial">It's a high quality protein sequence database, which brings together experimental results, computed features and scientific conclusions. More details could be found from the following website: Uniprot EMBL-EBl. Diamond is used to annotate novel genes and novel isoforms to Swissprot Database, the detailed annotation results can be found in the result file.[see detail](http://www.ebi.ac.uk/uniprot/).</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/Swissprot/</font>
+
+### <font face="Arial">NT Annotation</font>
+
+&emsp;&emsp;<font face="Arial">The official nucleotide sequence database of the National Center for Biotechnology infomation (NCBl) encompasses nucleotide sequences from GenBank, EMBL, and DDBJ. The data has been aligned and annotated against the database, and the detailed annotation results can be found in the result file.</font>
+
+&emsp;&emsp;<font face="Arial">Result file catalog: *_Result_XXXX/06.Annotation/Sample/NT</font>
+
+&emsp;&emsp;<font face="Arial">Result file directory: *_Result_XXXX/06.Annotation/</font>
+
+
+
+
+## Gene Structure Analysis
+
+***
+
+### Prediction of Coding Sequences (CDS)
+
+&emsp;&emsp;<font face="Arial">The coding sequence (CDS) refers to the coding region of a gene that is responsible for encoding the protein products. Employing the ANGEL software for CDS prediction analysis, the predicted CDS results are as follows:</font>
+
+&emsp;&emsp;<font face="Arial"><seq_id> type:<tag>-<completeness> len: <CDS length (aa)> strand:<strand> pos:<CDS range (bp)></font>
+&emsp;&emsp;<font face="Arial">>i0_HQ_sampleid_c47/f3p0/992|m.9 type:confident-complete len:300 strand:+ pos:64-963</font>
+&emsp;&emsp;<font face="Arial">ATGGGTTTCGTGAAAGTCGTGAAGAACAAGCAATACTTCAAGAGGTACCAAGTTAAGTTCAAGAGGCGTCGTGAGGGAAAAACCGACTAC</font>
+&emsp;&emsp;<font face="Arial">TATGCCCGTAAACGCCTCGTTGTTCAAGATAAGAACAAATACAACACGCCCAAGTACCGCCTGATCGTCCGTCTGTCCAACAAGGATGTG</font>
+&emsp;&emsp;<font face="Arial">ACCTGCCAGGTGGCTTACTCCCG******</font>
+
+&emsp;&emsp;<font face="Arial">The CDS length distribution diagram is as follows: </font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.cds_len.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.cds_len.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.4.1 The length distribution of CDS</font></p>
+<p class='mark'>Note: In this graph, the x-axis represents the predicted length of CDS, while the y-axis denotes the number of transcripts of the CDS.</p>
+
+### Transcription Factor Analysis
+
+
+&emsp;&emsp;<font face="Arial">Transcription factors are proteins involved in the process of converting, or transcribing, DNA into RNA. Use iTAK software for plant transcription factor prediction during analysis.</font>
+
+<p class='mark'><font face="Arial">Table 4.4.2 Statistical results of plant transcription factors</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/TF.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the table below are the same as here.</font></p>
+
+- **<font face="Arial">TF_ID</font>**: <font face="Arial">TF ID.</font>
+- **<font face="Arial">Family</font>**: <font face="Arial">the name of transcription factor families.</font>
+- **<font face="Arial">Type</font>**: <font face="Arial">the types can be categorized into transcription factors and transcriptional regulators.</font>
+- **<font face="Arial">Hyperlink</font>**: <font face="Arial">transcription factor information link.</font>
+
+&emsp;&emsp;<font face="Arial">A bar chart of the top 30 transcription factor families with the highest number of annotated transcripts is shown below:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.TF.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.TF.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.GeneStructure.TF.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructure.TF',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+#data = read.table('file/tf_stat_30.out',sep="\t", header = TRUE)
+
+#type = data$tf
+#count =  data$num
+
+#p <- ggplot(data,aes(x=type, y=count, fill=type ))+geom_bar(stat="identity")+scale_fill_discrete(breaks=type)+theme(legend.title=element_blank(),legend.text = element_text(size = 8),legend.background = element_rect(size=.2, linetype="dotted"))+labs(x='Transcript Family',y='Number of TF') + theme(axis.text.x=element_text(angle=60,hjust=1,size=7.5))
+
+
+#ggplotly(p)
+```
+<p class='mark'><font face="Arial">Figure 4.4.2 Transcription factor analysis</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis represents different transcription factor families, while the y-axis represents the number of transcription factors.</font></p>
+
+###<font face="Arial">SSR Analysis</font>
+Simple sequence repeats (SSR), also known as short tandem repeats or microsatellites, are a class of sequences with a tandem repeat of 1-6 nucleotides. SSRs account for only ~1% of the genome in most sequenced species, and have been commonly regarded as non-coding DNA, since they do not contain functional genomic information. Utilize the MISA software for the detection of SSRs within genes.</font>
+<p class='mark'><font face="Arial">Table 4.4.3 Statistical analysis of the SSR results</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Structure/misa.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font</p>
+
+- **<font face="Arial">Gene ID</font>**: <font face="Arial">the gene identifiers for conducting SSR analysis.</font>
+- **<font face="Arial">SSR nr.</font>**: <font face="Arial">the number of SSR designations for each identical gene.</font>
+- **<font face="Arial">SSR type</font>**: <font face="Arial">c, complex repeat; p1, mononucleotide repeat; p2, dinucleotide repeat; p3, trinucleotide repeat.</font>
+- **<font face="Arial">Size</font>**: <font face="Arial">the size of repetitive sequences.</font>
+- **<font face="Arial">Start</font>**: <font face="Arial">the initial nucleotide position of the repetitive sequence.</font>
+- **<font face="Arial">End</font>**: <font face="Arial">the terminal base position of the repetitive sequence.</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/Structure/","*.SSR_motifs_distribution.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.SSR_motifs_distribution.png"="","file/Structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+<p class='mark'><font face="Arial">Figure 4.4.3 Depicts the distribution of SSRs</font></p>
+<p class='mark'><font face="Arial">Note: In this figure, the x-axis represents the SSR motif unit, indicating the  number of repeated bases. The y-axis corresponds to the repeat type,  with the specific repeat count aligned with the color scheme and legend.  The z-axis denotes the count of SSRs.</font></p>
+
+
+### <font face="Arial">LncRNA Analysis</font>
+
+&emsp;&emsp;<font face="Arial">Most RNA prediction methods are based on alignment, either pairwise alignment to seach for protein evidence or multiple alignments to calculate phylogenetic conservation score (such as CPC, PhyloCSF and RNACode).</font>
+
+&emsp;&emsp;<font face="Arial">LncRNA analysis steps are as follows:</font>
+
+<font face="Arial">The prediction of long non-coding RNAs (LncRNAs) is based on the high conservation,which is represented by identified transcripts. These transcripts include protein coding RNA and short housekeeping/regulatory RNAs such as snRNAs, snoRNA and tRNA.However, most IncRNAs are less conserved and tend to be lineage specific which greaty limit the discriminative capability of alignment-based methods. Additionally, a large number of protein-coding genes may have alternatively spliced isoforms transcribed from alternative promoters. Homologuous search approaches lack sensitivity to distinguish IncRNAs from protein-coding transcript.</font>
+
+&emsp;&emsp;<font face="Arial">LncRNA prediction process is as follows:</font>
+
+<img class="normal1" style="width:40%;" src="src/LncRNA.pipe.png">
+<p class="mark"><font face="Arial">Figure 4.4.4 The workflow for predicting  LncRNAs</font></p>
+
+#### <font face="Arial">LncRNA Prediction</font>
+
+&emsp;&emsp;<font face="Arial">The number of noncoding transcripts predicted by various software tools is depicted in a Venn diagram, providing an intuitive display of both the shared and unique noncoding transcripts predicted by each method. To ensure the accuracy of the predictions, the shared results among these software tools are ultimately selected for subsequent analysis. The overlapping predicted results are depicted in the Venn diagram below:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.venn.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.venn.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncVenn',height=450,width='95%') + settings(dots=F)
+```
+<p class='mark'><font face="Arial">Figure 4.4.4.1 Venn diagram of LncRNA prediction results</font></p>
+
+#### <font face="Arial">Comparison Analysis of the Lengths of LncRNA and mRNA</font>
+
+&emsp;&emsp;<font face="Arial">Generate length distribution density plots for mRNA and the predicted Novel IncRNA; the results are displayed in the figure.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.LncRNA_mRNA_density.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.LncRNA_mRNA_density.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.density.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncDensity',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+
+#df <- read.table("file/lnc.isoform.stat.xls",header = T,sep="\t")
+
+#xLength = df$length
+#fillType = df$type
+
+#p <- ggplot(df, aes(x=xLength, fill=fillType)) + geom_density(alpha=0.5)+labs(x="Transcript length",y="Density",fill="")+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=0.8, color="black",size=14), axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=14), plot.title = element_text(color="black", vjust=1,size=14))+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_x_continuous(limits=c(0,max(df$length)),breaks=seq(0,max(df$length), by=2000))+
+#coord_cartesian(expand = F)
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.4.4.2 Length distribution of LncRNA and mRNA</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the transcript length, and the y-axis is the number of genes.</font></p>
+
+
+##  <font face="Arial">Quantitative Analysis</font>
+
+***
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Gene Expression Level Statistics Table
+
+***
+
+&emsp;&emsp;<font face="Arial">The quantification of gene expression at the gene level typically uses a simple read-counting model. The number of reads is directly proportional to the true expression level of the gene, as well as positively correlated with the gene's length and sequencing depth. Gene-level quantification analysis is carried out using salmon, which converts read counts into TPM values. The results provide gene expression profiles for each sample at different expression levels.</font>
+
+<p class='mark'><font face="Arial">Table 4.5.1 Statistical table of gene expression level</font></p>
+
+
+
+```{r}
+library(DT)
+data <- read.delim('file/Expression/merged.tpm.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+
+
+- **<font face="Arial">Gene_id</font>**: <font face="Arial">gene id</font>
+- **<font face="Arial">Sample</font>**: <font face="Arial">TPM values corresponding to different samples</font>
+
+### Statistical Analysis of Gene Expression Levels and TPM Thresholds
+
+****
+
+&emsp;&emsp;<font face="Arial">The number of genes at different expression levels and the expression level of individual genes are statistically analyzed. Generally, different studies use various TPM thresholds to determine whether a gene is expressed.</font>
+
+<p class='mark'><font face="Arial">Table 4.5.2 Statistical analysis of gene quantities across different expression levels intervals</font></p>
+
+
+
+```{r}
+library(DT)
+data <- read.delim('file/Expression/TPM_interval.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+
+- **<font face="Arial">TPM_interval</font>**: <font face="Arial">the range of TPM values.</font>
+
+- **<font face="Arial">Sample\*</font>**: <font face="Arial">the range of TPM values corresponding to different samples, along with the number of reads and their respective percentages.</font>
+
+
+
+
+```{r}
+library(slickR)
+state_plots <-  paste0(list.files("file/Expression/","*TPM_interval.bar.png",full.names=TRUE))
+slickR(obj=state_plots,slideId='TPM_interval',height=450,width='95%') + settings(dots=F)
+```
+
+```{r}
+library(slickR)
+state_plots <-  paste0(list.files("file/Expression/","*TPM_interval.bar.png",full.names=TRUE))
+slickR(obj=state_plots,slideId='TPM_interval',height=450,width='95%') + settings(dots=F)
+```
+
+
+<p class='mark'><font face="Arial">Figure 4.5.2.1 The gene count statistics across various levels of expression</font></p>
+
+&emsp;&emsp;<font face="Arial">Gene expression levels among different samples (experimental conditions) are compared using density distributions and box plots of TPM values for all genes. For replicated samples under the same experimental condition, the final TPM is calculated as the mean of all replicates' data.</font>
+
+
+
+```{r}
+library(slickR)
+state_plots <-  paste0(list.files("file/Expression/","*TPM_density_distribution.png",full.names=TRUE))
+slickR(obj=state_plots,slideId='TPM_density_distribution',height=450,width='95%') + settings(dots=F)
+```
+
+
+<p class='mark'><font face="Arial">Figure 4.5.2.2 The comparative gene expression at sample level</font></p>
+<p class='mark'><font face="Arial">Note: The distribution of TPM density is presented, with the x-axis denoting log10(TPM) and the y-axis representing gene density.</font></p>
+
+
+
+
+```{r}
+library(slickR)
+state_plots <-  paste0(list.files("file/Expression/","*TPM_boxplot.png",full.names=TRUE))
+slickR(obj=state_plots,slideId='TPM_boxplot',height=450,width='95%') + settings(dots=F)
+```
+
+
+<p class='mark'><font face="Arial">Figure 4.5.2.3 Comparative analysis of gene expression levels under distinct experimental conditions</font></p>
+<p class='mark'><font face="Arial">Note: The graph depicts box plots of TPM values, with the x-axis representing the sample names and the y-axis indicating log10(TPM+1). Each box plot corresponds to five statistical measures (from top to bottom: maximum value, upper quartile, median, lower quartile, and minimum value).</font></p>
+
+
+### <font face="Arial">Correlation Analysis of Gene Expression</font>
+
+***
+
+
+
+&emsp;&emsp;<font face="Arial">The correlation of gene expression levels in samples is a crucial indicator of the reliability of experiments and the rationality of sample selection. Pearson correlation coefficient (ratio between the covariance of two variables and the product of their standard deviations) closer to 1 indicates a more similar expression pattern among samples. The correlation coefficients of samples within and between groups are calculated based on the TPM values of all genes in each sample, and are visualized as a heatmap, providing an intuitive display of inter-group sample differences and intra-group sample replicates. Higher correlation coefficients between samples indicate a closer resemblance in their gene expression patterns. The sample correlation heatmap is shown in the figure below.</font>
+
+
+```{r}
+library(slickR)
+state_plots <-  paste0(list.files("file/Expression/","*cor_pearson.png",full.names=TRUE))
+slickR(obj=state_plots,slideId='cor_pearson',height=450,width='95%') + settings(dots=F)
+```
+
+<p class='mark'><font face="Arial">Figure 4.5.3 Analysis of gene expression correlation</font></p>
+
+
+
+<p class='mark'><font face="Arial">Note: A heatmap depicting the Pearson correlation coefficients between samples, where values approaching 1 indicate stronger correlations.</font></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## <font face="Arial">Differential Gene Expression Analysis</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">The input data for differential gene expression analysis is the read count data obtained from gene expression level analysis. The analysis is mainly divided into three parts:</font>
+
+<p>1.<font face="Arial">Normize the read count data;</font></p>
+<p>2.<font face="Arial">Calculate the probability of hypothesis testing (p-value) based on the model;</font></p>
+<p>3.<font face="Arial"> Perform multiple hypothesis testing correction to obtain the False Discovery Rate (FDR) value.</font></p>
+
+|Type|Software method|Normalization|P-value|FDR Calculation Method|Differentially expressed transcript Selection Criteria|
+|---------|:-------------:|:----------:|:----------:|:-----------:|:---------------|
+|Biological replicates|DESeq2(Anders et al, 2014)|DESeq|Negative Binomial Distribution|BH|\|log2(FoldChange)\| > 0 & padj < 0.05|
+|No biological replicates|DEGseq(Wang et al, 2010)|TMM|Poisson Distribution|BH|\|log2(FoldChange)\| > 1 & padj < 0.005|
+|            |                        |   |        |  |                                       |
+
+### <font face="Arial">Result of Differential Gene Expression Analysis</font>
+
+<p class='mark'><font face="Arial">Table 4.6.1 List of differentially expressed genes</font></p>
+
+```{r}
+library(DT)
+data <- read.delim('file/Expression/temple.DEG.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">gene_id</font>**: <font face="Arial">gene ID.</font>
+- **<font face="Arial">Sample1_readcount</font>**: <font face="Arial">the corrected read count values for sample 1.</font>
+- **<font face="Arial">Sample2_readcount</font>**: <font face="Arial">the corrected read count values for sample 2.</font>
+- **<font face="Arial">Log2(FoldChange)</font>**: the ratio of gene expression level between the treatment group and the control group is processed by the shrinkage model of the differential analysis software, and finally the logarithm is taken with 2 as the base.</font>
+- **<font face="Arial">p_value</font>**: <font face="Arial">p-value in WaldTest.</font>
+- **<font face="Arial">q_value</font>**: <font face="Arial">the corrected pvalue of multiple hypothesis test.</font>
+
+<p><font face="Arial">The screening criteria for differentially expressed genes are of great importance. The standard we provide—|log2(FoldChange)| > 1 & padj < 0.05—is a commonly used empirical value, which can be flexibly adjusted according to specific project conditions. For instance, the fold change threshold can be set to 1.5 or 3, while common padj thresholds include 0.01, 0.05, and 0.1. If too few differentially expressed genes are obtained using the above criteria, it is highly likely that subsequent functional enrichment analysis will yield no significant results. If the project experiment only focuses on the expression of a few specific genes (e.g., gene knockout) and does not care about enrichment results, simply select the target genes from the differential analysis table below. Conversely, an excessive number of differentially expressed genes will hinder the screening of target genes in subsequent steps. In this case, stricter threshold criteria should be adopted for screening.</font></p>
+
+#### <font face="Arial">Volcano plot of differentially expressed genes
+
+&emsp;&emsp;<font face="Arial">The volcano map can visually display the distribution of differentially expressed genes in both treatment and control samples, as shown in the following figure.</font>
+
+
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("file/Expression/","*.Volcanoplot.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","file/Expression/"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+
+
+
+
+<p class="mark"><font face="Arial">Figure 4.6.1.1 Volcano plot of differentially expressed genes</font></p>
+
+<p class="mark"><font face="Arial">Note: The x-axis represents the log2FoldChange values, reflecting the fold change in gene expression among different samples. The y-axis represents significance level (-log10padj), reflecting the statistical significance of the difference in gene expression levels.</font></p>
+
+
+#### <font face="Arial">Venn diagram of differentially expressed genes</font>
+
+&emsp;&emsp;<font face="Arial">The Venn diagram is utilized to visually demonstrate the intersection of differentially expressed genes across different comparative combinations. It facilitates the identification of differentially expressed genes that are either unique to specific comparative combinations or shared among them. In the event of a single differential comparison, the default depiction in the Venn diagram illustrates the co-expressed genes between the treatment and control groups. The total number of differentially expressed genes for a specific comparative combination is represented by the sum of all numbers within the circles in the Venn diagram. The overlapping areas indicate the number of differentially expressed genes shared between the combinations, as depicted in the figure below.</font>
+
+
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("file/Expression/","*Venn_diagram.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\Venn_diagram.png"="","file/Expression/"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+
+
+
+
+
+<p class="mark"><font face="Arial">Figure 4.6.1.2 Venn diagram illustrating differentially expressed genes</font></p>
+
+<p class="mark"><font face="Arial">Note: The distinct colors denote various comparative combinations.</font></p>
+
+#### <font face="Arial">Cluster analysis of differentially expressed genes</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">By categorizing genes with comparable expression patterns, it becomes feasible to deduce the roles of unannotated genes or uncover novel functions of known genes. Hierarchical clustering analysis is conducted utilizing the TPM values of differentially expressed genes under different experimental conditions. Unique colored clusters signify diverse grouping information, where genes within the same cluster demonstrate analogous expression patterns and conceivably share similar functionalities or engage in the same biological processes.</font>
+
+&emsp;&emsp;<font face="Arial">In a heatmap, genes or samples with similar expression patterns are clustered together. The color in each square does not reflect gene expression values, but rather the normalized values but rather the normalized gene expression values (log10(TPM+1)). Therefore, the colors in the heatmap can only be used for horizontal comparisons (the expression of the same gene in different samples) and not for vertical comparisons (the expression of different genes in the same sample). The final report displays the intra-sample clustering, as shown in the specific figure below (this figure is generated when the number of differentially expressed genes is less than 50,000, this figure is not generated when the differentially expressed genes exceed 50,000.).</font>
+
+<img class="normal" src="file/Expression/DEG_Hcluster_heatmap.png">
+
+<p class="mark"><font face="Arial">Figure 4.6.1.3.1 Hierarchical clustering of overall TPM</font></p>
+
+
+<p class='mark'><font face="Arial">Note: The log10(TPM+1) values are normalized and scaled, followed by clustering. Genes with high expression level are denoted in red and those with low expression level in blue. The color spectrum from red to blue signifies the descending order of log10(TPM+1) values.</font></p>
+
+&emsp;&emsp;<font face="Arial">In addition to conducting hierarchical clustering analysis of differentially expressed genes expression at the TPM level, the relative expression levels of differentially expressed genes (log2(ratios)) are clustered using three methods: H-cluster, K-means, and SOM. Each clustering algorithm delineated the differentially expressed genes into distinct clusters, within which genes exhibited similar trends in expression levels under different treatment conditions. The clustering results for these clusters are as follows: (This figure is generated for differentially expressed gene numbers less than 25000).</font>
+
+<img class="normal" src="file/Expression/DEG_subclass.png">
+
+<p class="mark"><font face="Arial">Figure 4.6.1.3.2 The clustering results</font></p>
+
+<p class='mark'><font face="Arial">Note: The line graph of log2(ratios) depicts the relative expression levels of genes within each cluster under different experimental conditions (with the expression level of the first sample as the reference, indicated by the red line). The grey lines in each subgraph represent the genes within a cluster, while the blue line represents the average relative expression levels of all genes within that cluster under different experimental conditions. The x-axis denotes the experimental conditions, and the y-axis represents the relative expression levels.</font>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## <font face="Arial">GO enrichment analysis of deferentially expressed gene</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">Perform GO enrichment analysis using the GOseq software, which is based on the Wallenius non-central hypergeometric distribution, as opposed to the standard hypergeometric distribution. This distribution is characterized by the probability of sampling an individual from a certain category being different from the probability of sampling an individual from outside that category. This disparity in probabilities is estimated based on the preference for gene length, allowing for a more accurate calculation of the enrichment probability of GO terms by differentially expressed genes.</font>
+
+### <font face="Arial">List of Differentially Expressed Genes Enriched in GO</font>
+
+***
+
+<p class='mark'><font face="Arial">Table 4.7.1 Enriched GO terms of differentially expressed genes</font></p>
+
+```{r}
+library(DT)
+data <- read.delim('file/Expression/temple.DEG_GO_enrichment_result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">GO_accession</font>**: <font face="Arial">unique identification id of Gene Ontology database.</font></p>
+- **<font face="Arial">Description</font>**: <font face="Arial">the functional description of GO.</font>
+- **<font face="Arial">Term_type</font>**: <font face="Arial"> the type of GO term.</font>
+- **<font face="Arial">Over_represented_pValue</font>**: <font face="Arial">statistically significant level of enrichment analysis</font>
+- **<font face="Arial">Corrected_pValue</font>**: <font face="Arial"> the adjusted P-value, typically denoted as Corrected_p-Value, rected_p-Value less than 0.05 generally considered statistically significant.</font>
+- **<font face="Arial">DEG_list</font>**: <font face="Arial">the number of all differentialiy expressed genes enriched in GO.</font>
+- **<font face="Arial">Bg_item</font>**: <font face="Arial">the number of background genes associated with this GO.</font>
+- **<font face="Arial">Bg_list</font>**: <font face="Arial">the number of all the background genes with GO annotation.</font>
+- **<font face="Arial">Gene_names</font>**: <font face="Arial">the identification of differentially expressed genes associated with this GO.</font>
+
+
+### <font face="Arial">Bar Graph</font>
+
+&emsp;&emsp;<font face="Arial">The bar graph below reflects the distribution of the number of differentially expressed genes in enriched GO terms related to biological processes, cellular components, and molecular functions.</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("file/Expression/","*.DEG_Enriched_GO_classification.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_Enriched_GO_classification.png"="","file/Expression//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+
+<p class="mark"><font face="Arial">Figure 4.7.2 Enrichment bar graph of GO</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis represents different terms under the biological process, cellular component, and molecular function of GO. The y-axis represents the number of differentially expressed genes enriched in different terms.</font></p>
+
+
+### <font face="Arial">DAG graph</font>
+
+&emsp;&emsp;<font face="Arial">The Directed Acyclic Graph (DAG) serves as a graphical representation of the results of GO enrichment analysis. In the graph, each GO term is a node in the DAG and the branches represent the inclusive relationships, and the range of functions decreases in size from top to bottom. Typically, the top 10 results of the GO enrichment analysis are selected as the primary nodes of the DAG, and interconnected GO terms are displayed through their inclusive relationships. The intensity of color shading reflects the degree of enrichment, and distinct DAGs are constructed for the biological process, molecular function, and cellular component categories.</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("file/Expression/","*_DAG.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("DEG_Enriched_GO_"="","file/Expression//"="","\\.png"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+
+<p class="mark"><font face="Arial">Figure 4.7.3 differentially expressed gene enrichment in GO and DAG analysis</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis represents the log2FoldChange values, and the y-axis represents significance level (-log10padj). The dashed line is the threshold for differentially expressed gene. Differentially expressed genes are depicted as red dots (up-regulated) and bule dots (down-regulated), while blue dots indicate genes which are not differentlly expressed. The x-axis represents the fold change in gene expression among different samples, and the y-axis represents the statistical significance of the difference in gene expression levels.</font></p>
+
+## <font face="Arial">KEGG enrichment analysis of deferentially expressed gene</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">Within organisms, different genes work together to perform their biological functions. Significant pathway enrichment identifies the key biochemical metabolism and signaling pathways involving differentially expressed genes. The pathway significance enrichment analysis uses pathways from the KEGG database and applies the hypergeometric test to identify pathways significantly enriched in differentially expressed genes compared to the genomic background. The calculation formula is as follows:</font>
+
+
+$$p=1-\sum_{i=0}^{m-1}\frac{C_{M}^{i} \ast C_{N-M}^{n-i}}{C_{N}^{n}}$$
+
+<p><font face="Arial">An FDR ≤ 0.05 indicates significant enrichment of differentially expressed genes in a pathway. We use KOBAS (3.0) for pathway enrichment analysis.</font></p>
+
+- **<font face="Arial">N</font>**: <font face="Arial">The number of genes with pathway annotations among all genes.</font>
+- **<font face="Arial">n</font>**: <font face="Arial">The number of differentially expressed genes among N.</font>
+- **<font face="Arial">M</font>**: <font face="Arial">The number of genes annotated for a specific pathway among all genes.</font>
+- **<font face="Arial">m</font>**: <font face="Arial">The number of differentially expressed genes annotated for a specific pathway.</font>
+
+
+### <font face="Arial">Differentially Expressed Gene KEGG Enrichment List</font>
+
+***
+
+<p class='mark'><font face="Arial">Table 4.8.1 Differentially expressed gene KEGG enrichment list</font></p>
+```{r}
+library(DT)
+data <- read.delim('file/Expression/temple.DEG_KEGG_pathway_enrichment_result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+
+```
+
+- **<font face="Arial">Term</font>**: <font face="Arial">the descriptive information of the KEGG pathway.</font>
+- **<font face="Arial">Database</font>**: <font face="Arial">KEGG database</font>
+- **<font face="Arial">ID</font>**: <font face="Arial">the unique identifiers for pathways in the KEGG database.</font>
+- **<font face="Arial">Input number</font>**: <font face="Arial">the number of differentially expressed genes associated with this KEGG pathway.</font>
+- **<font face="Arial">Background number</font>**: <font face="Arial">the total number of background genes associated with this KEGG pathway.</font>
+- **<font face="Arial">P-Value</font>**: <font face="Arial">The P-value of the enrichment analysis.</font>
+- **<font face="Arial">Corrected P-Value</font>**: <font face="Arial">the significance level of the p-value from the hypothesis test.</font>
+- **<font face="Arial">Input</font>**: <font face="Arial">the gene name of differentially expressed genes associated with the aforementioned KEGG pathway.</font>
+- **<font face="Arial">Hyperlink</font>**: <font face="Arial">the enriched KEGG pathway can be accessed through the official KEGG website.</font>
+
+
+###  <font face="Arial">Scatter Plot</font>
+
+&emsp;&emsp;<font face="Arial">Scatter plot is a graphical representation of the KEGG enrichment analysis results. In this depiction, the degree of KEGG enrichment is measured through Rich factor, Qvalue, and the number of genes enriched  in this pathway. The Rich factor refers to the ratio of the number of enriched differentially expressed genes (sample number) to the number of annotated genes (background number) in the pathway. A higher Rich factor value indicates a greater degree of enrichment. Qvalue, on the other hand, is the P-value after multiple hypothesis testing correction, with a range of [0:1]. A value closer to zero signifies a more significant  enrichment. The top 20 most significantly enriched pathway items are displayed in the figure below. If the enriched pathway items are less than 20, all will be shown.</font>
+
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("file/Expression/","*.DEG_enriched_KEGG_pathway_scatterplot.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_enriched_KEGG_pathway_scatterplot.png"="","file/Expression//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+<p class="mark"><font face="Arial">Figure 4.8.2 Scatter plot depicting enriched KEGG pathways for differentially expressed genes</font></p>
+<p class='mark'><font face="Arial">Note: The y-axis represents the names of the pathways, while the x-axis represents the Rich factor. The size of the points indicates the number of differentially expressed genes in each pathway, and the color of the points corresponds to different Qvalue ranges.</font></p>
+
+
+### <font face="Arial">Enrichment Analysis of KEGG Pathways</font>
+
+&emsp;&emsp;<font face="Arial">To facilitate viewing the distribution of differentially expressed genes in the pathway map, the differentially expressed genes have been annotated in the pathway map. The viewing method is as follows: upon obtaining the complete analysis results, open the corresponding HTML file in the 'results' directory, and click on the different pathway names to display the corresponding pathway maps. In these maps, KO nodes containing upregulated genes are highlighted in red, while those containing downregulated genes are highlighted in green. Nodes containing both upregulated and downregulated genes are highlighted in yellow. Hovering the mouse over the marked KO nodes will display a box detailing the differentially expressed genes, with the same color-coding, and the numerical value in parentheses representing the log2(Foldchange).</font>
+
+&emsp;&emsp;<font face="Arial">These steps can be implemented offline. However, should an internet connection be available, clicking on each node will provide access to the specific information page for each KO in the official KEGG database. For the enriched KEGG pathway report, please click here: KEGG pathway result display.</font>
+
+
+```{r}
+library(stringr)
+library(bsselectR)
+state_plots <- list.files("file/Expression/","*.html",full.names=TRUE)
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_KEGG_pathway_enrichment_add.xls_rendered_html_detail.html"=".KEGGenrich.html","file/Expression//"=""))
+bsselect(state_plots,type="iframe",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+<p class="mark"><font face="Arial">Figure 4.8.3 The significantly enriched KEGG pathways in the metabolic pathway network</font></p>
+
+
+
+# <font face="Arial">Appendix</font>
+
+***
+
+## <font face="Arial">Methods</font>
+
+&emsp;&emsp;<font face="Arial">To facilitate user article writing, we have prepared a glossary and [methods](src/PBnoref_methods.pdf) involved in data analysis.</font>
+
+## <font face="Arial">Result File Decompression Method</font>
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/file_decompress.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T)  %>%
+column_spec(1,bold=T) %>%
+collapse_rows(columns=1:2)
+```
+
+## <font face="Arial">Analysis Software Summary</font>
+
+
+
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/noref3_software_list.xls',sep='\t',header=T)
+kable(data, table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width = F) %>%
+column_spec(1,bold=T) %>%
+column_spec(1,width_max = "50px") %>%
+column_spec(2,width_max = "60px") %>%
+column_spec(3,width_max = "125px") %>%
+column_spec(4,width_max = "100px") %>%
+collapse_rows(columns=1:2)
+```
+
+<div id="reference"></div>
+## References
+
+
+
+***
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1.LIMIN, FU, BEIFANG, et al. CD-Hit: Accelerated for Clustering the Next-Generation Sequencing Data.[J]. Bioinformatics, 2012.
+
+2.LI W, LUKASZ J, ADAM G. Tolerating Some Redundancy Significantly  Speeds up Clustering of Large Protein Databases.[J]. Bioinformatics,  2002(1): 77–82.
+
+3.ASHBURNER M, BALL C A, BLAKE J A, et al. Gene Ontology: Tool for  the Unification of Biology. the Gene Ontology Consortium.[J]. Nature  Genetics, 2000, 25(1): 25–9.
+
+4.TATUSOV R L, FEDOROVA N D, JACKSON J D, et al. The Cog Database:  An Updated Version Includes Eukaryotes[J]. Bmc Bioinformatics, 2003,  4(1): 41–41.
+
+5.MINORU K, SUSUMU G, SHUICHI K, et al. The Kegg Resource for  Deciphering the Genome[J]. Nucleic Acids Research, 2004, 32(Database  issue): D277.
+
+6.AMOS B, ROLF A. The Swiss-Prot Protein Sequence Database and Its  Supplement Trembl in 2000[J]. Nucleic Acids Research, 2000(1): 45.
+
+7.SHIMIZU K, ADACHI J, MURAOKA Y. ANGLE: A Sequencing Errors  Resistant Program for Predicting Protein Coding Regions in Unfinished  cDNA.[J]. J Bioinform Comput Biol, 2006, 4(03): 649–664.
+
+8.ZHENG Y, JIAO C, SUN H, et al. ITAK: A Program for Genome-Wide  Prediction and Classification of Plant Transcription Factors,  Transcriptional Regulators, and Protein Kinases[J]. Molecular Plant,  2016, 9(012): 1667–1670.
+
+9.LIANG S, HAITAO L, DECHAO B, et al. Utilizing Sequence Intrinsic  Composition to Classify Protein-Coding and Long Non-Coding  Transcripts[J]. Nuclc Acids Research, 2013(17): e166–e166.
+
+10.AIMIN L, JUNYING Z, ZHONGYIN Z. PLEK: A Tool for Predicting Long  Non-Coding Rnas and Messenger Rnas Based on an Improved K-Mer  Scheme[J]. Bmc Bioinformatics, 2014, 15(1): 311.
+
+11.KANG Y J, YANG D C, KONG L, et al. CPC2: A Fast and Accurate  Coding Potential Calculator Based on Sequence Intrinsic Features[J].  Nucleic Acids Research, 2017.
+
+12.FINN R D, PENELOPE C, EBERHARDT R Y, et al. The Pfam Protein  Families Database: Towards a More Sustainable Future[J]. Nucleic Acids  Research, 2016(D1): D279–D285.
+
+

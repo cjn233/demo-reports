@@ -1,0 +1,64 @@
+
+### <font face="Arial">LncRNA Analysis</font>
+
+&emsp;&emsp;<font face="Arial">Most RNA prediction methods are based on alignment, either pairwise alignment to seach for protein evidence or multiple alignments to calculate phylogenetic conservation score (such as CPC, PhyloCSF and RNACode).</font>
+
+&emsp;&emsp;<font face="Arial">LncRNA analysis steps are as follows:</font>
+
+<font face="Arial">The prediction of long non-coding RNAs (LncRNAs) is based on the high conservation,which is represented by identified transcripts. These transcripts include protein coding RNA and short housekeeping/regulatory RNAs such as snRNAs, snoRNA and tRNA.However, most IncRNAs are less conserved and tend to be lineage specific which greaty limit the discriminative capability of alignment-based methods. Additionally, a large number of protein-coding genes may have alternatively spliced isoforms transcribed from alternative promoters. Homologuous search approaches lack sensitivity to distinguish IncRNAs from protein-coding transcript.</font>
+
+&emsp;&emsp;<font face="Arial">LncRNA prediction process is as follows:</font>
+
+<img class="normal1" style="width:40%;" src="src/LncRNA.pipe.png">
+<p class="mark"><font face="Arial">Figure 4.5.4 The workflow for predicting  LncRNAs</font></p>
+
+#### <font face="Arial">LncRNA Prediction</font>
+
+&emsp;&emsp;<font face="Arial">The number of noncoding transcripts predicted by various software tools is depicted in a Venn diagram, providing an intuitive display of both the shared and unique noncoding transcripts predicted by each method. To ensure the accuracy of the predictions, the shared results among these software tools are ultimately selected for subsequent analysis. The overlapping predicted results are depicted in the Venn diagram below:</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.venn.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.venn.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncVenn',height=450,width='95%') + settings(dots=F)
+```
+<p class='mark'><font face="Arial">Figure 4.5.4.1 Venn diagram of LncRNA prediction results</font></p>
+
+#### <font face="Arial">Comparison Analysis of the Lengths of LncRNA and mRNA</font>
+
+&emsp;&emsp;<font face="Arial">Generate length distribution density plots for mRNA and the predicted Novel IncRNA; the results are displayed in the figure.</font>
+
+```{r echo=FALSE}
+#library(slickR)
+library(stringr)
+library(bsselectR)
+state_plots <-  paste0(list.files("file/LncRNA/","*.LncRNA_mRNA_density.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.LncRNA_mRNA_density.png"="","file/LncRNA//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+#state_plots <- list.files("file","*.Lnc.density.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncDensity',height=450,width='95%') + settings(dots=F)
+#library(ggplot2)
+#library(plotly)
+
+
+#df <- read.table("file/lnc.isoform.stat.xls",header = T,sep="\t")
+
+#xLength = df$length
+#fillType = df$type
+
+#p <- ggplot(df, aes(x=xLength, fill=fillType)) + geom_density(alpha=0.5)+labs(x="Transcript length",y="Density",fill="")+
+#theme(axis.text.x=element_text(angle=0, hjust=0.5, vjust=0.8, color="black",size=14), axis.text.y = element_text(color="black",size=14), axis.title = element_text(color="black", size=14), plot.title = element_text(color="black", vjust=1,size=14))+
+#theme(panel.grid =element_blank(),panel.background = element_blank())+theme(axis.line = element_line(size=0.5, colour = "black"))+
+#scale_x_continuous(limits=c(0,max(df$length)),breaks=seq(0,max(df$length), by=2000))+
+#coord_cartesian(expand = F)
+
+#ggplotly(p)
+```
+
+<p class='mark'><font face="Arial">Figure 4.5.4.2 Length distribution of LncRNA and mRNA</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the transcript length, and the y-axis is the number of genes.</font></p>
+

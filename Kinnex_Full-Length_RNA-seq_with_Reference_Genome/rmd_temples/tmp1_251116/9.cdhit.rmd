@@ -1,0 +1,112 @@
+## Transcript De-redundancy and Comparative Analysis
+
+### Transcript De-redundancy
+
+***
+
+&emsp;&emsp;<font face="Arial">CD-HIT[[2]](#reference) software clusters sequences through sequence alignment, serving the purpose of clustering and comparing protein or nucleic acid sequences while eliminating redundant and similar sequences. This software employs a heuristic algorithm to rapidly identify highly similar fragments between sequences. Initially, all sequences are sorted by their length. Starting from the longest sequence, the first cluster is formed, and then sequences are processed sequentially. If the similarity between the new sequence and the representative sequence of an existing sequence class exceeds the set identity threshold, then add the new sequence to the existing cluster. Otherwise, form a new cluster. The software takes sequences in fasta format and outputs non-redundant representative sequences along with cluster information.</font>
+
+&emsp;&emsp;<font face="Arial">Transcript sequences, corrected for accuracy, are clustered and deduplicated based on 95% similarity. The length frequency distribution before and after deduplication is statistically analyzed, as shown in the table below:</font>
+
+<p class='mark'><font face="Arial">Table 4.3.1.1 Statistical table of length frequency distribution of transcripts before and after de-redundancy</font></p>///noref3v2
+<p class='mark'><font face="Arial">Table 4.2.1.1 Statistical table of length frequency distribution of transcripts before and after de-redundancy</font></p>///noref3
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/interval_stat.xls',sep='\t',header=F)
+header <-c('Sample','Transcripts length interval','<500bp','500-1kbp','1k-2kbp','2k-3kbp','>3kbp','Total')
+names(data) <- header
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">Transcripts length interval</font>**: <font face="Arial">number of transcripts</font>
+- **<font face="Arial"><500bp</font>**: <font face="Arial">the number of transcripts less than 500bp</font>
+- **<font face="Arial">500-1kbp</font>**: <font face="Arial">the  number of transcripts within 500-1kbp</font>
+- **<font face="Arial">1k-2kbp</font>**: <font face="Arial">the number of transcripts within 1k-2kbp</font>
+- **<font face="Arial">2k-3kbp</font>**: <font face="Arial">the number of transcripts within 2k-3kbp</font>
+- **<font face="Arial">>3kbp</font>**: <font face="Arial">the number of transcripts greater than 3kbp</font>
+- **<font face="Arial">Total</font>**: <font face="Arial">total number of cluster sequences</font>
+
+<p class='mark'><font face="Arial">Note: "Number of Transcripts" refers to the results before redundancy removal, while "Number of Genes" refers to the results after redundancy removal.</font></p>
+
+&emsp;&emsp;<font face="Arial">After deduplication, the gene lengths are statistically analyzed, and the frequency distribution of gene lengths is shown in the graph below:</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/cdhit/","*unigene_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.unigene_distri.png"="","file/cdhit//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+<p class='mark'><font face="Arial">Figure 4.3.1.1 Gene length distribution chart</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the read length of unigenes, and the y-axis is the number of unigenes.</font></p>
+
+&emsp;&emsp;<font face="Arial">Statistics on the correspondence between genes and transcript numbers after deduplication are shown in Table 4.3.1.2.</font>
+
+<p class='mark'><font face="Arial">Table 4.3.1.2 Statistics table for the number of transcripts corresponding to genes</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/cluster_stat.xls',sep='\t',header=F)
+header <-c('Sample','1','2','3','4','5','6','7','8','9','10')
+names(data) <- header
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">1/2/3/4/5/6/7/8/9/≥10</font>**: the number of genes with an equal count of transcripts.
+
+&emsp;&emsp;<font face="Arial">A statistical chart depicting the correlation between the number of genes and transcripts after deduplication is shown below:</font>
+
+```{r echo=FALSE}
+library(stringr)
+library(bsselectR)
+state_plots <- paste0(list.files("file/cdhit/","*cluster_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.cluster_distri.png"="","file/cdhit//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-info')
+```
+
+<p class='mark'><font face="Arial">Figure 4.3.1.2 Isoform number per gene</font></p>
+<p class='mark'><font face="Arial">Note: The x-axis is the number of isoforms, and the y-axis is the number of genes.</font></p>
+
+&emsp;&emsp;<font face="Arial">Statistical distribution of sequence lengths after deduplication, as shown in Table 4.3.1.3:</font>
+
+<p class='mark'><font face="Arial">Table 4.3.1.3 Statistical table of sequence length distribution after redundancy removal</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/cdhit/cdhit_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+<p class='mark'><font face="Arial">Note: We have set Copy/Print/Download and Search functions for this form, click Copy to copy the data in the form, users can create a new excel or text document arbitrarily, paste the data into it, and retain the original format of rows and columns ;Click Print to print the data in the table (if the printer is connected); click Download to download the data in the table in three formats: CSV, Excel, and PDF. Enter the specified information in the Search box, and all the content containing the information will be displayed in the table below. The Copy/Print/Search functions involved in the following table are the same as here.</font></p>
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>
+- **<font face="Arial">Total_nucleotides</font>**: <font face="Arial">total nucleotide count of de-redundancy transcripts</font>
+- **<font face="Arial">Total_number</font>**: <font face="Arial">number of transcripts after de-redundancy</font>
+- **<font face="Arial">Mean_length</font>**: <font face="Arial">average transcript length after de-redundancy</font>
+- **<font face="Arial">Min_length</font>**: <font face="Arial">transcript minimum length after de-redundancy</font>
+- **<font face="Arial">Max_length</font>**: <font face="Arial">maximum length of transcripts after de-redundancy</font>
+- **<font face="Arial">N50/N90</font>**: <font face="Arial">the read length at which 50%/90% of the bases are in reads longer than, or equal to, this value</font>
+
+### <font face="Arial">Transcript Comparative Analysis</font>///2
+
+&emsp;&emsp;<font face="Arial">When there are two or more three-generation samples, combine the redundant sequences of all samples to perform transcript clustering analysis again, analyze the unique and common transcripts among all samples according to the clustering results, and draw according to the transcript analysis results The Venn diagram intuitively displays the number of transcripts shared and unique to each sample. The Venn diagram results are shown in the figure below.</font>///2
+
+```{r echo=FALSE}///2
+library(slickR)///2
+state_plots <- paste0(list.files("file/cdhit/","transcript_compare.png",full.names=TRUE))///2
+slickR(obj=state_plots,slideId='transcript_compare.venn',height=450,width='80%') + settings(dots=F)///2
+```///2
+
+<p class='mark'><font face="Arial">Figure 4.3.1.4 Venn diagram of transcript comparison between samples</font></p>///2
+<p class="mark"><font face="Arial">Note: The sum of the numbers in each large circle represents the number of transcript clusters in the sample, and the overlapping part of the circles represents the number of transcript clusters shared between samples.</font></p>///2
+
+&emsp;&emsp;<font face="Arial">result file directory：*_Result_XXXX/03.CD-HIT</font>
+

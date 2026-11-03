@@ -1,0 +1,23 @@
+## <font face="Arial">The Correction of Transcripts</font>
+
+***
+
+&emsp;&emsp;<font face="Arial">The high-precision next-generation data is employed to polish the third-generation PacBio data. The statistical results of the sequence before and after correction are shown in the table below.</font>
+
+<p class='mark'><font face="Arial">Table 4.2 Transcripts distribution statistics before and after correction</font></p>
+
+```{r echo=FALSE}
+library(DT)
+data <- read.delim('file/Correct/transcript_correct.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4682B4','color': 'white'});","}")),class='nowrap')
+```
+
+- **<font face="Arial">Sample</font>**: <font face="Arial">sample name</font>  
+- **<font face="Arial">Type</font>**: <font face="Arial">type</font>  
+- **<font face="Arial">Total_nucleotides</font>**: <font face="Arial">the total number of consensus bases.</font>  
+- **<font face="Arial">Total_number</font>**: <font face="Arial">the number of consensus reads.</font>  
+- **<font face="Arial">Mean_length(bp)</font>**: <font face="Arial">the average length of consensus.</font>  
+- **<font face="Arial">Min_length(bp)</font>**: <font face="Arial">the shortest length of consensus.</font>  
+- **<font face="Arial">Max_length(bp)</font>**: <font face="Arial">the longest length of consensus.</font>  
+- **<font face="Arial">N50/N90(bp)</font>**:<font face="Arial">the read length at which 50%/90% of the bases are in reads longer than, or equal to, this value.</font>  
+
