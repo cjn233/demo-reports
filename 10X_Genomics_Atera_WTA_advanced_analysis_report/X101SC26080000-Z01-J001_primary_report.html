@@ -1,0 +1,1587 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN">
+<html lang="en">
+<head>
+<title>Novogene Atera In-Situ Spatial Transcriptomics Analysis Report</title>
+<link rel="shortcut icon" type="image/x-icon" href="src/images/favicon.ico" media="screen" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+
+<link rel="stylesheet" href="src/css/jquery-ui.css" />
+<link rel="stylesheet" href="src/css/bootstrap-4.3.1.min.css" />
+<link rel="stylesheet" href="src/css/jquery.tocify.css" />
+<link rel="stylesheet" href="src/css/style.css" />
+<link rel="stylesheet" href="src/css/base.css" />
+<link rel="stylesheet" href="src/css/gallery.css" />
+<script src="src/js/jquery-3.3.1.min.js" type="text/javascript"></script>
+<script src="src/js/jquery-ui.min.js" type="text/javascript"></script>
+<script src="src/js/jquery.tocify.min.js" type="text/javascript"></script>
+<script src="src/js/bootstrap-4.3.1.min.js" type="text/javascript"></script>
+<script src="src/js/scrollTop.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+$(function () {
+    var options = { selectors: "h2,h3,h4,h5", theme: "bootstrap", scrollTo: "60" };
+    var toc = $("#toc").tocify(options).data("toc-tocify");
+});
+</script>
+
+<script type="text/javascript">
+function trans(img_div_id) {
+    img_div = $("#" + img_div_id);
+    img = $("#" + img_div_id + " img").first();
+    if (img_div.hasClass("fullscreen-div")) {
+        img_div.removeClass("fullscreen-div");
+        img.removeClass("fullscreen-img");
+    } else {
+        img_div.addClass("fullscreen-div");
+        img.addClass("fullscreen-img");
+    }
+}
+function filter_display() {
+    return $(this).css("display") != "none";
+}
+function show_default() {
+    var list_group_id = "#" + $(this).attr("id");
+    if ($(list_group_id + " a.active").css("display") == "none") {
+        var list_tab = $(list_group_id + " a.active");
+        var pan_id = list_tab.attr("href");
+        $(pan_id).removeClass("active show");
+        list_tab.removeClass("active");
+    }
+    if ($(list_group_id + " a.active").filter(filter_display).length == 0) {
+        $(list_group_id + " a").filter(filter_display).first().tab("show");
+    }
+}
+$.fn.show_default = show_default;
+function next(botton_id) {
+    var present_tab = $("#" + botton_id.replace("_button_next", "_list-tab") + " .active").first();
+    while (present_tab.next().length == 1) {
+        if (present_tab.next().css("display") != "none") {
+            present_tab.next().tab("show");
+            break;
+        } else {
+            present_tab = present_tab.next();
+        }
+    }
+}
+function prev(botton_id) {
+    var present_tab = $("#" + botton_id.replace("_button_prev", "_list-tab") + " .active").first();
+    while (present_tab.prev().length == 1) {
+        if (present_tab.prev().css("display") != "none") {
+            present_tab.prev().tab("show");
+            break;
+        } else {
+            present_tab = present_tab.prev();
+        }
+    }
+}
+$(document).ready(function () {
+    $(".form-control").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+        var input_box_id = "#" + $(this).attr("id");
+        var list_group_id = input_box_id.replace("_InputList", "_list-tab");
+        $(list_group_id + " a").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+        $(list_group_id).show_default();
+    });
+    $(".list-group").each(show_default);
+});
+</script>
+<style>
+    /* ---- layout tweaks (override src/css defaults, report-scoped) ---- */
+    #main { top: 66px; }
+    #main h1 { line-height: 1.5; margin: 6px 0 14px; }
+    #main h2 { margin-top: 10px; }
+    #main h3 { margin-top: 26px; }
+    /* more breathing room between sub-sections */
+    #main h4 { margin: 46px 0 8px; }
+    #main p.paragraph { margin: 10px 0 22px; }
+    #main .name_fig { margin-top: 12px; margin-bottom: 4px; }
+    #main .tremark { margin: 6px 0 20px; }
+    #main ul { margin-top: 10px; }
+</style>
+</head>
+
+
+
+
+<body>
+<div id="toc" class="tocify"></div>
+
+<div style="position:fixed; top:0; left:0; width:100%; z-index:1000;">
+    <table width="100%" height="50px" border="0" cellpadding="5" cellspacing="0"
+           style="background:#F3F3F3; border-bottom:1px solid #eee;border-top: none;background-image:-moz-linear-gradient(top,#EEEEEE,#FFFFFF); background-image:-webkit-gradient(linear,left top,left bottom,color-stop(0,#EEEEEE), color-stop(1,#FFFFFF));filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#EEEEEE', endColorstr='#FFFFFF', GradientType='0')">
+        <tr height="86%">
+            <td width='1%'></td>
+            <td><img src="src/images/logo1.png" style="height:42px;width:auto;"></td>
+            <td><div style="margin:5px;border-left:1px solid #DCDCDC;height:30px"></div></td>
+            <td width="20%"></td>
+            <td width="15%"></td>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div id="main">
+<a name="home"></a>
+<h1>Novogene Atera In-Situ Spatial Transcriptomics Analysis Report</h1>
+<p style="text-align:center;color:#666;">Atera WTA Spatial Transcriptomics Bioinformatics Analysis</p>
+<div id="tb">
+<table class="gy" width="60%">
+    <tr><th>Project ID</th><td>X101SC26080000-Z01</td></tr>
+    <tr><th>Project Name</th><td>Atera_SpatialTranscriptomics_2sample</td></tr>
+    <tr><th>Report Date</th><td>2026-10-20</td></tr>
+    <tr><th>Report ID</th><td>X101SC26080000-Z01-J001</td></tr>
+</table>
+</div>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h2>1 Experimental Workflow</h2>
+<p class="paragraph">Atera is a next-generation in situ spatial biology platform from 10x Genomics that provides an end-to-end solution for subcellular-resolution whole-transcriptome in situ gene expression analysis. The platform comprises the Atera analyzer, reagents and consumables, and the 10x in situ analysis software. The Atera analyzer is a highly automated, high-throughput tissue in situ analysis platform that combines single-molecule detection with advanced optics, data acquisition and decoding to rapidly measure the in situ expression of a large number of targets across an entire tissue section at subcellular resolution (XY < 30 nm). Atera uses an optimized probe hybridization–ligation–rolling circle amplification (RCA) chemistry and is compatible with multiple sample types, including fresh-frozen (FF) and formalin-fixed paraffin-embedded (FFPE) tissues. It supports whole-transcriptome (WTA, >18,000 genes) and customizable Select Panels (~1,000 genes per panel, up to three panels stacked), offering high sensitivity, high throughput and a large field of view. Its technical principle is shown below: fluorescently labeled probes hybridize to rolling-circle amplification products carrying gene-specific barcode sequences; multiple rounds of fluorescent hybridization generate unique combinatorial fluorescent barcodes, which are decoded to reveal the RNA identity at each position in the tissue:</p>
+    <p class="center"><img class="center" src="src/images/atera_lib_en.png" width="950"></p>
+<p class="name_fig">Figure 1.1 Atera technical principle</p>
+<ol><li>Probe incubation: probes complementary to the sequences flanking the target site of the target gene mRNA bind to the mRNA.</li><li>The probe carries several special tag sequences ("gene-specific barcodes") that can bind specific fluorescent nucleic acid strands.</li><li>DNA ligase uses the target mRNA as a template to join the two ends of the probe, forming circular single-stranded DNA.</li><li>DNA polymerase and primers are added, and rolling-circle replication along the circular DNA probe amplifies the probe several hundred-fold, boosting the subsequent fluorescence signal.</li><li>Oligonucleotides carrying specific sequences and different fluorescent groups hybridize to a segment of the gene-specific barcode on the probe.</li><li>After hybridization, that segment emits fluorescence of the corresponding color under excitation. A rolling-circle-amplified probe contains hundreds of hybridizable sites; after hybridization with fluorescent strands, the fluorescence at the probe location is amplified hundreds of times.</li><li>After the first hybridization round, different probes emit one of four fluorescence colors (probes that did not hybridize emit none).</li><li>The built-in fluorescence microscope photographs the fluorescence signal at every position of the whole section, and the first-round fluorescent strands are then washed away.</li><li>A second round of fluorescent strands, targeting a different tag sequence from the first round, is then hybridized.</li><li>This process is repeated; after multiple rounds, each probe displays a unique sequential fluorescence code.</li><li>The observed fluorescence code is compared with the code assigned to the tag at the probe design stage, identifying which probe — and therefore which gene — is emitting at each position of the section.</li></ol>
+    <h3>1.1 Probe selection and customization</h3>
+
+    <p class="paragraph">Atera gene probe panels offer flexible choices, including the whole-transcriptome panel (WTA) and customizable Select Panels. WTA covers >18,000 genes and enables whole-transcriptome in situ gene expression analysis; a Select Panel contains about 1,000 genes per panel and up to three panels can be stacked, supporting targeted gene detection for specific research directions. Users can choose a predesigned panel, add customized probe sets on top of it, or choose a fully customized probe panel.</p>
+
+    <h3>1.2 Sample submission requirements</h3>
+
+    <p class="paragraph">FF samples: cryopreserve and OCT-embed the target tissue. For the detailed freezing and embedding protocol, refer to the Novogene Atera Spatial In Situ Gene Expression Sample Submission Guide.</p>
+
+    <p class="paragraph">FFPE samples: for spatial transcriptomics, FFPE samples should not be stored for too long, and shipment on ice is recommended to avoid sample damage caused by abrupt temperature changes during long-distance transport. Follow standard FFPE handling procedures, or refer to the Novogene Atera Spatial In Situ Gene Expression Sample Submission Guide.</p>
+
+    <h3>1.3 Sample quality control</h3>
+
+    <p class="paragraph">FF samples: for shipped OCT-embedded tissue blocks, perform frozen sectioning with H&E staining, photograph the sections, and collect several frozen sections for RNA extraction. Two prerequisites must be met before proceeding: the tissue morphology is intact and RNA degradation is low (RIN ≥ 4).</p>
+
+    <p class="paragraph">FFPE samples: a small number of paraffin sections are collected for RNA extraction, and DV200 is calculated with an Agilent 2100. DV200 is the percentage of RNA fragments longer than 200 nt; it depends on tissue type (e.g., lesional or necrotic tissue), FFPE preparation and handling, and storage time, and indirectly reflects RNA quality. FFPE samples with DV200 > 30% are recommended for subsequent in situ gene expression analysis.</p>
+
+    <h3>1.4 In situ expression detection</h3>
+
+    <p class="paragraph">In situ expression detection includes sample preparation, probe hybridization/ligation and amplification, and fluorescent probe hybridization imaging and decoding. The workflow is shown below:</p>
+
+    <p class="center"><img class="center" src="src/images/atera_pipeline_en.png" width="950"></p>
+<p class="name_fig">Figure 1.2 In situ expression detection workflow</p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h2>2 Bioinformatics Analysis Workflow</h2>
+<p class="paragraph">The analysis pipeline includes: data parsing and QC → cell clustering → marker gene identification → functional enrichment → cell type annotation → multi-sample integration → trajectory analysis → cell-cell communication.</p>
+<p class="center"><img class="center" src="src/images/atera_ana_ad_en.png" width="700"></p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h2>3 Data Analysis</h2>
+<p class="paragraph">Results are presented module by module. Each module first introduces the software and analysis steps (methods), then shows each result type in its own sub-section; the text below each figure is the reading guide. Images can be enlarged on click and switched via the thumbnail list.</p>
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.1 Data Overview (Atera)</h3>
+<p class="paragraph">Raw data are processed by the 10X Genomics Atera Analyzer into the spatial transcriptomics matrix with basic QC metrics. The Atera WTA platform localizes transcripts to single cells via spatial barcodes. This section lists per-section metrics — tissue area, detected cells, median transcripts per cell and Q20 fraction — for overall data quality assessment.</p>
+    <div id="tb"><table class="gy" width="95%" align="center">
+        <tr><th>Group</th><th>Panel Description</th><th>Target Genes</th><th>Tissue Area(cm²)</th><th>Cell Area(cm²)</th><th>Cells Detected</th><th>Median Tx/Cell</th><th>Q20 Fraction</th><th>Samples</th><th>Summary Report</th></tr>
+<tr><td>Breast</td><td>N/A</td><td>N/A</td><td>0.589</td><td>0.135</td><td>170057</td><td>2116</td><td>0.8%</td><td>Breast</td><td><a href="src/summary/Breast.analysis_summary.html" target="_blank" rel="noopener">View Summary Report</a></td></tr><tr><td>Cervical</td><td>N/A</td><td>N/A</td><td>0.794</td><td>0.449</td><td>717576</td><td>929</td><td>0.8%</td><td>Cervical</td><td><a href="src/summary/Cervical.analysis_summary.html" target="_blank" rel="noopener">View Summary Report</a></td></tr>    </table></div>
+<p class="tremark">Note: tissue/cell areas are measured on the section; Q20 = fraction of high-quality decoded transcripts (higher is better); detected cells and median transcripts/cell reflect capture efficiency. Click the "Summary Report" column to open the Atera Analyzer summary report of that group in a new tab (one report per group).</p>
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.2 QC and Clustering Analysis</h3>
+<p class="paragraph">Secondary analysis of single samples with Seurat (v5): (1) QC filtering of low-quality cells/empty droplets by multi-metric distribution thresholds (nCount/nFeature/nucleus-area ratio); (2) LogNormalize to remove capture-depth bias; (3) variable feature selection (FindVariableFeatures, vst); (4) PCA; (5) graph-based clustering (Louvain, default resolution 0.3); (6) UMAP; (7) marker genes per cluster (FindAllMarkers, Wilcoxon rank-sum).</p>
+    <h4>3.2.1 QC metric distribution (violin)</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_1_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_1_nav-tabContent">
+            <div class="tab-pane fade" id="gal_1_pane_Breast_violin" role="tabpanel"
+                 aria-labelledby="gal_1_list_Breast_violin" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.metrics_violin.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_1_pane_Cervical_violin" role="tabpanel"
+                 aria-labelledby="gal_1_list_Cervical_violin" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.metrics_violin.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_1_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_1_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_1_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_1_list_Breast_violin"
+               data-toggle="list" href="#gal_1_pane_Breast_violin" role="tab" aria-controls="Breast_violin">Breast_violin</a>
+            <a class="list-group-item list-group-item-action" id="gal_1_list_Cervical_violin"
+               data-toggle="list" href="#gal_1_pane_Cervical_violin" role="tab" aria-controls="Cervical_violin">Cervical_violin</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.1 QC metrics violin plot</p>
+
+    <p class="paragraph">The violin plots show per-cell nCount (total UMIs, reflecting captured mRNA) and nFeature (detected genes, reflecting transcriptome complexity). Distribution-based QC on four metrics removes low-quality cells or segmentation artifacts; a wider violin indicates more cells at that value. After removing outlier tails, overall quality is good.</p>
+
+    <h4>3.2.2 QC metrics spatial distribution</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_2_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_2_nav-tabContent">
+            <div class="tab-pane fade" id="gal_2_pane_Breast_spatial" role="tabpanel"
+                 aria-labelledby="gal_2_list_Breast_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.metrics_spatial.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_2_pane_Cervical_spatial" role="tabpanel"
+                 aria-labelledby="gal_2_list_Cervical_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.metrics_spatial.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_2_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_2_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_2_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_2_list_Breast_spatial"
+               data-toggle="list" href="#gal_2_pane_Breast_spatial" role="tab" aria-controls="Breast_spatial">Breast_spatial</a>
+            <a class="list-group-item list-group-item-action" id="gal_2_list_Cervical_spatial"
+               data-toggle="list" href="#gal_2_pane_Cervical_spatial" role="tab" aria-controls="Cervical_spatial">Cervical_spatial</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.2 Spatial distribution of QC metrics</p>
+
+    <p class="paragraph">These plots map nCount/nFeature back onto the section: redder = more UMIs/genes. Tissue regions should be bright and background dim; bright background may indicate non-specific capture or contamination. Dense (cell-rich) regions tend to be redder.</p>
+
+    <h4>3.2.3 Cell clustering (UMAP)</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_3_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_3_nav-tabContent">
+            <div class="tab-pane fade" id="gal_3_pane_Breast_umap" role="tabpanel"
+                 aria-labelledby="gal_3_list_Breast_umap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.cluster.UMAP.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_3_pane_Cervical_umap" role="tabpanel"
+                 aria-labelledby="gal_3_list_Cervical_umap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.cluster.UMAP.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_3_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_3_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_3_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_3_list_Breast_umap"
+               data-toggle="list" href="#gal_3_pane_Breast_umap" role="tab" aria-controls="Breast_umap">Breast_umap</a>
+            <a class="list-group-item list-group-item-action" id="gal_3_list_Cervical_umap"
+               data-toggle="list" href="#gal_3_pane_Cervical_umap" role="tab" aria-controls="Cervical_umap">Cervical_umap</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.3 Cluster UMAP</p>
+
+    <p class="paragraph">High-variable genes are reduced by PCA, cells are clustered with graph-based clustering (Louvain, default resolution 0.3), and UMAP projects the result to 2D. Each dot is a cell, colored by cluster. Well-separated clusters indicate a reasonable clustering.</p>
+
+    <h4>3.2.4 Clusters on the tissue section</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_4_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_4_nav-tabContent">
+            <div class="tab-pane fade" id="gal_4_pane_Breast_spatial" role="tabpanel"
+                 aria-labelledby="gal_4_list_Breast_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.cluster.Spatial.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_4_pane_Cervical_spatial" role="tabpanel"
+                 aria-labelledby="gal_4_list_Cervical_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.cluster.Spatial.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_4_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_4_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_4_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_4_list_Breast_spatial"
+               data-toggle="list" href="#gal_4_pane_Breast_spatial" role="tab" aria-controls="Breast_spatial">Breast_spatial</a>
+            <a class="list-group-item list-group-item-action" id="gal_4_list_Cervical_spatial"
+               data-toggle="list" href="#gal_4_pane_Cervical_spatial" role="tab" aria-controls="Cervical_spatial">Cervical_spatial</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.4 Clusters in spatial context</p>
+
+    <p class="paragraph">Cluster labels are mapped back to the section. Same-colored cells forming contiguous regions usually correspond to anatomical areas (e.g. tumour vs. immune infiltrate). Coherent, well-bounded regions indicate that clustering matches tissue architecture.</p>
+
+    <h4>3.2.5 Marker gene dotplot</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_5_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_5_nav-tabContent">
+            <div class="tab-pane fade" id="gal_5_pane_Breast_dot" role="tabpanel"
+                 aria-labelledby="gal_5_list_Breast_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.cluster.top4.dot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_5_pane_Cervical_dot" role="tabpanel"
+                 aria-labelledby="gal_5_list_Cervical_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.cluster.top4.dot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_5_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_5_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_5_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_5_list_Breast_dot"
+               data-toggle="list" href="#gal_5_pane_Breast_dot" role="tab" aria-controls="Breast_dot">Breast_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_5_list_Cervical_dot"
+               data-toggle="list" href="#gal_5_pane_Cervical_dot" role="tab" aria-controls="Cervical_dot">Cervical_dot</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.5 Top4 marker dotplot</p>
+
+    <p class="paragraph">Differential expression (Wilcoxon rank-sum, min.pct=0.1) vs all other clusters yields the top-4 markers per cluster. In the dotplot: x = clusters, y = genes, bubble size = fraction of expressing cells, color = mean expression (redder = higher). A gene with a large red bubble in one cluster and near-absent elsewhere is a good marker for cell-type inference.</p>
+
+    <h4>3.2.6 Marker gene violin plot</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_6_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_6_nav-tabContent">
+            <div class="tab-pane fade" id="gal_6_pane_Breast_vln" role="tabpanel"
+                 aria-labelledby="gal_6_list_Breast_vln" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.cluster.top4.vln.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_6_pane_Cervical_vln" role="tabpanel"
+                 aria-labelledby="gal_6_list_Cervical_vln" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.cluster.top4.vln.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_6_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_6_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_6_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_6_list_Breast_vln"
+               data-toggle="list" href="#gal_6_pane_Breast_vln" role="tab" aria-controls="Breast_vln">Breast_vln</a>
+            <a class="list-group-item list-group-item-action" id="gal_6_list_Cervical_vln"
+               data-toggle="list" href="#gal_6_pane_Cervical_vln" role="tab" aria-controls="Cervical_vln">Cervical_vln</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.6 Top4 marker violin plot</p>
+
+    <p class="paragraph">The violin plot shows the expression distribution of each marker across clusters, verifying specificity: a good marker is high in one cluster and low in others. It also provides candidate genes for follow-up assays (immunofluorescence / in-situ hybridization).</p>
+
+    <h4>3.2.7 Cluster correlation heatmap</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_7_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_7_nav-tabContent">
+            <div class="tab-pane fade" id="gal_7_pane_Breast_corr" role="tabpanel"
+                 aria-labelledby="gal_7_list_Breast_corr" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Breast.cluster.correlation.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_7_pane_Cervical_corr" role="tabpanel"
+                 aria-labelledby="gal_7_list_Cervical_corr" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Seurat/Cervical.cluster.correlation.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_7_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_7_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_7_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_7_list_Breast_corr"
+               data-toggle="list" href="#gal_7_pane_Breast_corr" role="tab" aria-controls="Breast_corr">Breast_corr</a>
+            <a class="list-group-item list-group-item-action" id="gal_7_list_Cervical_corr"
+               data-toggle="list" href="#gal_7_pane_Cervical_corr" role="tab" aria-controls="Cervical_corr">Cervical_corr</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.2.7 Cluster correlation heatmap</p>
+
+    <p class="paragraph">Pearson correlation of cluster-averaged expression profiles: redder = more similar. Highly correlated clusters may be states of one lineage (possibly to merge); distant clusters are functionally distinct.</p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.3 Functional Enrichment (GO/KEGG/REACTOME)</h3>
+<p class="paragraph">Functional enrichment of cluster marker genes with clusterProfiler (hypergeometric over-representation analysis, ORA) against GO (BP/MF/CC), KEGG and Reactome, with multi-test-adjusted p-values (FDR < 0.05 considered significant). This reveals the biological processes and pathways of each cell population.</p>
+    <h4>3.3.1 GO enrichment</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_8_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_8_nav-tabContent">
+            <div class="tab-pane fade" id="gal_8_pane_Breast_GO_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_GO_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_GO_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_GO_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.GO.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c0_GO_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c0_GO_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c0_GO_bar" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c0_GO_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.GO.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c0_GO_emap" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c0_GO_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.GO.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c1_GO_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c1_GO_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c1_GO_bar" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c1_GO_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.GO.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Breast_c1_GO_emap" role="tabpanel"
+                 aria-labelledby="gal_8_list_Breast_c1_GO_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.GO.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_GO_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_GO_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_GO_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_GO_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.GO.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c0_GO_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c0_GO_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c0_GO_bar" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c0_GO_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.GO.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c0_GO_emap" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c0_GO_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.GO.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c1_GO_dot" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c1_GO_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.GO.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c1_GO_bar" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c1_GO_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.GO.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_8_pane_Cervical_c1_GO_emap" role="tabpanel"
+                 aria-labelledby="gal_8_list_Cervical_c1_GO_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.GO.enrich.emapplot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_8_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_8_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_8_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_GO_overall_dot"
+               data-toggle="list" href="#gal_8_pane_Breast_GO_overall_dot" role="tab" aria-controls="Breast_GO_overall_dot">Breast_GO_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_GO_overall_heat"
+               data-toggle="list" href="#gal_8_pane_Breast_GO_overall_heat" role="tab" aria-controls="Breast_GO_overall_heat">Breast_GO_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c0_GO_dot"
+               data-toggle="list" href="#gal_8_pane_Breast_c0_GO_dot" role="tab" aria-controls="Breast_c0_GO_dot">Breast_c0_GO_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c0_GO_bar"
+               data-toggle="list" href="#gal_8_pane_Breast_c0_GO_bar" role="tab" aria-controls="Breast_c0_GO_bar">Breast_c0_GO_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c0_GO_emap"
+               data-toggle="list" href="#gal_8_pane_Breast_c0_GO_emap" role="tab" aria-controls="Breast_c0_GO_emap">Breast_c0_GO_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c1_GO_dot"
+               data-toggle="list" href="#gal_8_pane_Breast_c1_GO_dot" role="tab" aria-controls="Breast_c1_GO_dot">Breast_c1_GO_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c1_GO_bar"
+               data-toggle="list" href="#gal_8_pane_Breast_c1_GO_bar" role="tab" aria-controls="Breast_c1_GO_bar">Breast_c1_GO_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Breast_c1_GO_emap"
+               data-toggle="list" href="#gal_8_pane_Breast_c1_GO_emap" role="tab" aria-controls="Breast_c1_GO_emap">Breast_c1_GO_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_GO_overall_dot"
+               data-toggle="list" href="#gal_8_pane_Cervical_GO_overall_dot" role="tab" aria-controls="Cervical_GO_overall_dot">Cervical_GO_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_GO_overall_heat"
+               data-toggle="list" href="#gal_8_pane_Cervical_GO_overall_heat" role="tab" aria-controls="Cervical_GO_overall_heat">Cervical_GO_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c0_GO_dot"
+               data-toggle="list" href="#gal_8_pane_Cervical_c0_GO_dot" role="tab" aria-controls="Cervical_c0_GO_dot">Cervical_c0_GO_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c0_GO_bar"
+               data-toggle="list" href="#gal_8_pane_Cervical_c0_GO_bar" role="tab" aria-controls="Cervical_c0_GO_bar">Cervical_c0_GO_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c0_GO_emap"
+               data-toggle="list" href="#gal_8_pane_Cervical_c0_GO_emap" role="tab" aria-controls="Cervical_c0_GO_emap">Cervical_c0_GO_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c1_GO_dot"
+               data-toggle="list" href="#gal_8_pane_Cervical_c1_GO_dot" role="tab" aria-controls="Cervical_c1_GO_dot">Cervical_c1_GO_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c1_GO_bar"
+               data-toggle="list" href="#gal_8_pane_Cervical_c1_GO_bar" role="tab" aria-controls="Cervical_c1_GO_bar">Cervical_c1_GO_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_8_list_Cervical_c1_GO_emap"
+               data-toggle="list" href="#gal_8_pane_Cervical_c1_GO_emap" role="tab" aria-controls="Cervical_c1_GO_emap">Cervical_c1_GO_emap</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.3.1 GO enrichment</p>
+
+    <p class="paragraph">In the dotplot, y = enriched GO terms (BP/MF/CC), x = Rich Factor (fraction of genes in the term), bubble size = gene count, color = adjusted p-value (redder = more significant; FDR<0.05). The heatmap compares enrichment across clusters. Consistency between enriched GO terms and marker genes cross-validates the annotation. Additionally, single-cluster enrichment plots are shown as examples: per-cluster dotplot (x = Rich Factor, color = adjusted p-value), barplot (terms ranked by significance with gene ratio), and gene-concept network (emapplot) linking terms that share genes to reveal related functional modules.</p>
+
+    <h4>3.3.2 KEGG pathway enrichment</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_9_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_9_nav-tabContent">
+            <div class="tab-pane fade" id="gal_9_pane_Breast_KEGG_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_KEGG_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_KEGG_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_KEGG_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.KEGG.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c0_KEGG_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c0_KEGG_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c0_KEGG_bar" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c0_KEGG_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.KEGG.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c0_KEGG_emap" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c0_KEGG_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.KEGG.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c1_KEGG_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c1_KEGG_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c1_KEGG_bar" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c1_KEGG_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.KEGG.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Breast_c1_KEGG_emap" role="tabpanel"
+                 aria-labelledby="gal_9_list_Breast_c1_KEGG_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.KEGG.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_KEGG_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_KEGG_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_KEGG_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_KEGG_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.KEGG.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c0_KEGG_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c0_KEGG_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c0_KEGG_bar" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c0_KEGG_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.KEGG.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c0_KEGG_emap" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c0_KEGG_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.KEGG.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c1_KEGG_dot" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c1_KEGG_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.KEGG.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c1_KEGG_bar" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c1_KEGG_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.KEGG.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_9_pane_Cervical_c1_KEGG_emap" role="tabpanel"
+                 aria-labelledby="gal_9_list_Cervical_c1_KEGG_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.KEGG.enrich.emapplot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_9_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_9_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_9_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_KEGG_overall_dot"
+               data-toggle="list" href="#gal_9_pane_Breast_KEGG_overall_dot" role="tab" aria-controls="Breast_KEGG_overall_dot">Breast_KEGG_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_KEGG_overall_heat"
+               data-toggle="list" href="#gal_9_pane_Breast_KEGG_overall_heat" role="tab" aria-controls="Breast_KEGG_overall_heat">Breast_KEGG_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c0_KEGG_dot"
+               data-toggle="list" href="#gal_9_pane_Breast_c0_KEGG_dot" role="tab" aria-controls="Breast_c0_KEGG_dot">Breast_c0_KEGG_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c0_KEGG_bar"
+               data-toggle="list" href="#gal_9_pane_Breast_c0_KEGG_bar" role="tab" aria-controls="Breast_c0_KEGG_bar">Breast_c0_KEGG_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c0_KEGG_emap"
+               data-toggle="list" href="#gal_9_pane_Breast_c0_KEGG_emap" role="tab" aria-controls="Breast_c0_KEGG_emap">Breast_c0_KEGG_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c1_KEGG_dot"
+               data-toggle="list" href="#gal_9_pane_Breast_c1_KEGG_dot" role="tab" aria-controls="Breast_c1_KEGG_dot">Breast_c1_KEGG_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c1_KEGG_bar"
+               data-toggle="list" href="#gal_9_pane_Breast_c1_KEGG_bar" role="tab" aria-controls="Breast_c1_KEGG_bar">Breast_c1_KEGG_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Breast_c1_KEGG_emap"
+               data-toggle="list" href="#gal_9_pane_Breast_c1_KEGG_emap" role="tab" aria-controls="Breast_c1_KEGG_emap">Breast_c1_KEGG_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_KEGG_overall_dot"
+               data-toggle="list" href="#gal_9_pane_Cervical_KEGG_overall_dot" role="tab" aria-controls="Cervical_KEGG_overall_dot">Cervical_KEGG_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_KEGG_overall_heat"
+               data-toggle="list" href="#gal_9_pane_Cervical_KEGG_overall_heat" role="tab" aria-controls="Cervical_KEGG_overall_heat">Cervical_KEGG_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c0_KEGG_dot"
+               data-toggle="list" href="#gal_9_pane_Cervical_c0_KEGG_dot" role="tab" aria-controls="Cervical_c0_KEGG_dot">Cervical_c0_KEGG_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c0_KEGG_bar"
+               data-toggle="list" href="#gal_9_pane_Cervical_c0_KEGG_bar" role="tab" aria-controls="Cervical_c0_KEGG_bar">Cervical_c0_KEGG_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c0_KEGG_emap"
+               data-toggle="list" href="#gal_9_pane_Cervical_c0_KEGG_emap" role="tab" aria-controls="Cervical_c0_KEGG_emap">Cervical_c0_KEGG_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c1_KEGG_dot"
+               data-toggle="list" href="#gal_9_pane_Cervical_c1_KEGG_dot" role="tab" aria-controls="Cervical_c1_KEGG_dot">Cervical_c1_KEGG_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c1_KEGG_bar"
+               data-toggle="list" href="#gal_9_pane_Cervical_c1_KEGG_bar" role="tab" aria-controls="Cervical_c1_KEGG_bar">Cervical_c1_KEGG_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_9_list_Cervical_c1_KEGG_emap"
+               data-toggle="list" href="#gal_9_pane_Cervical_c1_KEGG_emap" role="tab" aria-controls="Cervical_c1_KEGG_emap">Cervical_c1_KEGG_emap</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.3.2 KEGG pathway enrichment</p>
+
+    <p class="paragraph">The dotplot shows significantly enriched KEGG signaling/metabolic pathways (e.g. Notch, Wnt, inflammatory and metabolic pathways); read as for GO. It reveals the signaling and metabolic processes each population participates in. Additionally, single-cluster enrichment plots are shown as examples: per-cluster dotplot (x = Rich Factor, color = adjusted p-value), barplot (terms ranked by significance with gene ratio), and gene-concept network (emapplot) linking terms that share genes to reveal related functional modules.</p>
+
+    <h4>3.3.3 Reactome pathway enrichment</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_10_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_10_nav-tabContent">
+            <div class="tab-pane fade" id="gal_10_pane_Breast_REACTOME_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_REACTOME_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_REACTOME_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_REACTOME_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster.REACTOME.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c0_REACTOME_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c0_REACTOME_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c0_REACTOME_bar" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c0_REACTOME_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.REACTOME.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c0_REACTOME_emap" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c0_REACTOME_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster0.REACTOME.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c1_REACTOME_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c1_REACTOME_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c1_REACTOME_bar" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c1_REACTOME_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.REACTOME.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Breast_c1_REACTOME_emap" role="tabpanel"
+                 aria-labelledby="gal_10_list_Breast_c1_REACTOME_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Breast.cluster1.REACTOME.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_REACTOME_overall_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_REACTOME_overall_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_REACTOME_overall_heat" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_REACTOME_overall_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster.REACTOME.enrich.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c0_REACTOME_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c0_REACTOME_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c0_REACTOME_bar" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c0_REACTOME_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.REACTOME.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c0_REACTOME_emap" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c0_REACTOME_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster0.REACTOME.enrich.emapplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c1_REACTOME_dot" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c1_REACTOME_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.REACTOME.enrich.dotplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c1_REACTOME_bar" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c1_REACTOME_bar" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.REACTOME.enrich.barplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_10_pane_Cervical_c1_REACTOME_emap" role="tabpanel"
+                 aria-labelledby="gal_10_list_Cervical_c1_REACTOME_emap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Enrich/Cervical.cluster1.REACTOME.enrich.emapplot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_10_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_10_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_10_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_REACTOME_overall_dot"
+               data-toggle="list" href="#gal_10_pane_Breast_REACTOME_overall_dot" role="tab" aria-controls="Breast_REACTOME_overall_dot">Breast_REACTOME_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_REACTOME_overall_heat"
+               data-toggle="list" href="#gal_10_pane_Breast_REACTOME_overall_heat" role="tab" aria-controls="Breast_REACTOME_overall_heat">Breast_REACTOME_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c0_REACTOME_dot"
+               data-toggle="list" href="#gal_10_pane_Breast_c0_REACTOME_dot" role="tab" aria-controls="Breast_c0_REACTOME_dot">Breast_c0_REACTOME_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c0_REACTOME_bar"
+               data-toggle="list" href="#gal_10_pane_Breast_c0_REACTOME_bar" role="tab" aria-controls="Breast_c0_REACTOME_bar">Breast_c0_REACTOME_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c0_REACTOME_emap"
+               data-toggle="list" href="#gal_10_pane_Breast_c0_REACTOME_emap" role="tab" aria-controls="Breast_c0_REACTOME_emap">Breast_c0_REACTOME_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c1_REACTOME_dot"
+               data-toggle="list" href="#gal_10_pane_Breast_c1_REACTOME_dot" role="tab" aria-controls="Breast_c1_REACTOME_dot">Breast_c1_REACTOME_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c1_REACTOME_bar"
+               data-toggle="list" href="#gal_10_pane_Breast_c1_REACTOME_bar" role="tab" aria-controls="Breast_c1_REACTOME_bar">Breast_c1_REACTOME_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Breast_c1_REACTOME_emap"
+               data-toggle="list" href="#gal_10_pane_Breast_c1_REACTOME_emap" role="tab" aria-controls="Breast_c1_REACTOME_emap">Breast_c1_REACTOME_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_REACTOME_overall_dot"
+               data-toggle="list" href="#gal_10_pane_Cervical_REACTOME_overall_dot" role="tab" aria-controls="Cervical_REACTOME_overall_dot">Cervical_REACTOME_overall_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_REACTOME_overall_heat"
+               data-toggle="list" href="#gal_10_pane_Cervical_REACTOME_overall_heat" role="tab" aria-controls="Cervical_REACTOME_overall_heat">Cervical_REACTOME_overall_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c0_REACTOME_dot"
+               data-toggle="list" href="#gal_10_pane_Cervical_c0_REACTOME_dot" role="tab" aria-controls="Cervical_c0_REACTOME_dot">Cervical_c0_REACTOME_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c0_REACTOME_bar"
+               data-toggle="list" href="#gal_10_pane_Cervical_c0_REACTOME_bar" role="tab" aria-controls="Cervical_c0_REACTOME_bar">Cervical_c0_REACTOME_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c0_REACTOME_emap"
+               data-toggle="list" href="#gal_10_pane_Cervical_c0_REACTOME_emap" role="tab" aria-controls="Cervical_c0_REACTOME_emap">Cervical_c0_REACTOME_emap</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c1_REACTOME_dot"
+               data-toggle="list" href="#gal_10_pane_Cervical_c1_REACTOME_dot" role="tab" aria-controls="Cervical_c1_REACTOME_dot">Cervical_c1_REACTOME_dot</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c1_REACTOME_bar"
+               data-toggle="list" href="#gal_10_pane_Cervical_c1_REACTOME_bar" role="tab" aria-controls="Cervical_c1_REACTOME_bar">Cervical_c1_REACTOME_bar</a>
+            <a class="list-group-item list-group-item-action" id="gal_10_list_Cervical_c1_REACTOME_emap"
+               data-toggle="list" href="#gal_10_pane_Cervical_c1_REACTOME_emap" role="tab" aria-controls="Cervical_c1_REACTOME_emap">Cervical_c1_REACTOME_emap</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.3.3 Reactome pathway enrichment</p>
+
+    <p class="paragraph">The dotplot shows significantly enriched Reactome pathways (a more granular, reaction-level annotation); read as for GO. Additionally, single-cluster enrichment plots are shown as examples: per-cluster dotplot (x = Rich Factor, color = adjusted p-value), barplot (terms ranked by significance with gene ratio), and gene-concept network (emapplot) linking terms that share genes to reveal related functional modules.</p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.4 Cell Type Annotation (method: singler)</h3>
+<p class="paragraph">Cell types are auto-annotated with SingleR: each cluster is compared with a reference (HumanPrimaryCellAtlasData / MouseRNAseqData), scored by the 80th percentile of Spearman correlations, then fine-tuned iteratively until convergence. The results give a first-pass assignment to be confirmed with markers and experimental context.</p>
+    <h4>3.4.1 Annotation UMAP</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_11_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_11_nav-tabContent">
+            <div class="tab-pane fade" id="gal_11_pane_Breast_umap" role="tabpanel"
+                 aria-labelledby="gal_11_list_Breast_umap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Breast.singleR.UMAP.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_11_pane_Cervical_umap" role="tabpanel"
+                 aria-labelledby="gal_11_list_Cervical_umap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Cervical.singleR.UMAP.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_11_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_11_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_11_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_11_list_Breast_umap"
+               data-toggle="list" href="#gal_11_pane_Breast_umap" role="tab" aria-controls="Breast_umap">Breast_umap</a>
+            <a class="list-group-item list-group-item-action" id="gal_11_list_Cervical_umap"
+               data-toggle="list" href="#gal_11_pane_Cervical_umap" role="tab" aria-controls="Cervical_umap">Cervical_umap</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.4.1 Cell type annotation (UMAP)</p>
+
+    <p class="paragraph">Automatic annotation is shown on UMAP: cells of the same type should group together, showing whether the annotation is coherent in transcriptomic space; naming granularity may differ between methods (SingleR/Azimuth/CellTypist).</p>
+
+    <h4>3.4.2 Annotation in spatial context</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_12_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_12_nav-tabContent">
+            <div class="tab-pane fade" id="gal_12_pane_Breast_spatial" role="tabpanel"
+                 aria-labelledby="gal_12_list_Breast_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Breast.singleR.spatial.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_12_pane_Cervical_spatial" role="tabpanel"
+                 aria-labelledby="gal_12_list_Cervical_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Cervical.singleR.spatial.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_12_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_12_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_12_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_12_list_Breast_spatial"
+               data-toggle="list" href="#gal_12_pane_Breast_spatial" role="tab" aria-controls="Breast_spatial">Breast_spatial</a>
+            <a class="list-group-item list-group-item-action" id="gal_12_list_Cervical_spatial"
+               data-toggle="list" href="#gal_12_pane_Cervical_spatial" role="tab" aria-controls="Cervical_spatial">Cervical_spatial</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.4.2 Cell type annotation (spatial)</p>
+
+    <p class="paragraph">Annotation is mapped to the section, showing the spatial distribution and colocalization of cell types (e.g. tumour vs. immune regions). Automatic annotation is a first pass and should be confirmed with markers and experimental context.</p>
+
+    <h4>3.4.3 Annotation scores / confidence</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_13_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_13_nav-tabContent">
+            <div class="tab-pane fade" id="gal_13_pane_Breast_score" role="tabpanel"
+                 aria-labelledby="gal_13_list_Breast_score" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Breast.singleR.score.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_13_pane_Cervical_score" role="tabpanel"
+                 aria-labelledby="gal_13_list_Cervical_score" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/CellType/Cervical.singleR.score.heatmap.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_13_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_13_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_13_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_13_list_Breast_score"
+               data-toggle="list" href="#gal_13_pane_Breast_score" role="tab" aria-controls="Breast_score">Breast_score</a>
+            <a class="list-group-item list-group-item-action" id="gal_13_list_Cervical_score"
+               data-toggle="list" href="#gal_13_pane_Cervical_score" role="tab" aria-controls="Cervical_score">Cervical_score</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.4.3 Cell type annotation scores</p>
+
+    <p class="paragraph">Score plots show annotation scores for each cluster/cell against reference cell types (SingleR: score heatmap; Azimuth/CellTypist: prediction-confidence distribution). Higher and more concentrated scores indicate more reliable annotation; low or diffuse scores suggest a mixed/transitional population or a cell type absent from the reference.</p>
+
+    <h4>3.4.4 Breast cell type annotation table</h4>
+
+    <div id="tb"><table class="gy" width="95%" align="center">
+        <tr><th>Cluster</th><th>Celltype</th><th>Tuning.scores</th><th>First.labels</th><th>Labels</th></tr>
+<tr><td>4</td><td>Epithelial.cells</td><td>0.211368039472676</td><td>Epithelial.cells.6</td><td>Epithelial.cells.6</td></tr><tr><td>12</td><td>Fibroblasts</td><td>0.117523573112892</td><td>Fibroblasts.14</td><td>Fibroblasts.14</td></tr><tr><td>5</td><td>Mesangial.cells</td><td>0.0914942234345075</td><td>Mesangial.cells.1</td><td>Mesangial.cells.1</td></tr><tr><td>1</td><td>Endothelial.cells</td><td>0.288858770027829</td><td>Endothelial.cells.11</td><td>Endothelial.cells.11</td></tr><tr><td>3</td><td>Epithelial.cells</td><td>0.0545531312436192</td><td>Epithelial.cells.6</td><td>Epithelial.cells.6</td></tr><tr><td>7</td><td>CD8..Tcm</td><td>0.144867236972016</td><td>CD8..Tcm</td><td>CD8..Tcm</td></tr><tr><td>13</td><td>Epithelial.cells</td><td>0.128052942876048</td><td>Epithelial.cells.13</td><td>Epithelial.cells.13</td></tr><tr><td>11</td><td>Macrophages</td><td>0.310324245183901</td><td>Macrophages.16</td><td>Macrophages.16</td></tr><tr><td>10</td><td>Keratinocytes</td><td>0.259832725640398</td><td>Keratinocytes.4</td><td>Keratinocytes.4</td></tr><tr><td>14</td><td>Epithelial.cells</td><td>0.103603389951401</td><td>Epithelial.cells.4</td><td>Epithelial.cells.4</td></tr><tr><td>8</td><td>Smooth.muscle</td><td>0.0196983872074121</td><td>Smooth.muscle.11</td><td>Smooth.muscle.11</td></tr><tr><td>9</td><td>Plasma.cells</td><td>0.0509401587870768</td><td>Plasma.cells</td><td>Plasma.cells</td></tr><tr><td>0</td><td>Adipocytes</td><td>0.119275087904254</td><td>Adipocytes.2</td><td>Adipocytes.2</td></tr><tr><td>6</td><td>Adipocytes</td><td>0.00854865765081669</td><td>Adipocytes.2</td><td>Adipocytes.2</td></tr><tr><td>2</td><td>Epithelial.cells</td><td>0.414545410421618</td><td>Epithelial.cells.3</td><td>Epithelial.cells.3</td></tr>    </table></div>
+<p class="tremark">Note: first 20 rows shown; see result folder for full table.</p>
+    <h4>3.4.5 Cervical cell type annotation table</h4>
+
+    <div id="tb"><table class="gy" width="95%" align="center">
+        <tr><th>Cluster</th><th>Celltype</th><th>Tuning.scores</th><th>First.labels</th><th>Labels</th></tr>
+<tr><td>5</td><td>CD8..Tcm</td><td>0.15554226377393</td><td>CD8..Tcm</td><td>CD8..Tcm</td></tr><tr><td>13</td><td>Keratinocytes</td><td>0.0705609209228285</td><td>Keratinocytes.3</td><td>Keratinocytes.3</td></tr><tr><td>11</td><td>Fibroblasts</td><td>0.176032974741455</td><td>Fibroblasts.14</td><td>Fibroblasts.14</td></tr><tr><td>1</td><td>Epithelial.cells</td><td>0.0572586745094085</td><td>Epithelial.cells.10</td><td>Epithelial.cells.10</td></tr><tr><td>6</td><td>Epithelial_cells.bladder</td><td>0.220846233230134</td><td>Epithelial_cells.bladder</td><td>Epithelial_cells.bladder</td></tr><tr><td>7</td><td>Epithelial.cells</td><td>0.0511442515707067</td><td>Epithelial.cells.10</td><td>Epithelial.cells.10</td></tr><tr><td>0</td><td>Macrophages</td><td>0.392913347439301</td><td>Macrophages.15</td><td>Macrophages.15</td></tr><tr><td>2</td><td>Class.switched.memory.B.cells</td><td>0.255466481217747</td><td>Class.switched.memory.B.cells</td><td>Class.switched.memory.B.cells</td></tr><tr><td>10</td><td>Endothelial.cells</td><td>0.0514766825190246</td><td>Endothelial.cells.11</td><td>Endothelial.cells.11</td></tr><tr><td>15</td><td>Fibroblasts</td><td>0.0776175216927646</td><td>Fibroblasts.1</td><td>Fibroblasts.1</td></tr><tr><td>8</td><td>Tregs</td><td>0.659792973767766</td><td>Tregs</td><td>Tregs</td></tr><tr><td>4</td><td>Monocytes</td><td>0.0176496799075179</td><td>Monocytes.8</td><td>Monocytes.8</td></tr><tr><td>3</td><td>Fibroblasts</td><td>0.0862163562009315</td><td>Fibroblasts.1</td><td>Fibroblasts.1</td></tr><tr><td>9</td><td>CD8..Tcm</td><td>0.103318380059082</td><td>CD8..Tcm</td><td>CD8..Tcm</td></tr><tr><td>14</td><td>Epithelial.cells</td><td>0.588522374310037</td><td>Epithelial.cells.9</td><td>Epithelial.cells.9</td></tr><tr><td>12</td><td>Adipocytes</td><td>0.0514228944065513</td><td>Adipocytes.4</td><td>Adipocytes.4</td></tr>    </table></div>
+<p class="tremark">Note: first 20 rows shown; see result folder for full table.</p>
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.5 Multi-Sample Integration (method: multi_seurat)</h3>
+<p class="paragraph">Multi-sample integration uses Seurat + Harmony: samples are normalized/feature-selected/PCA’d separately, Harmony then performs fuzzy clustering and iterative correction to remove batch effects, followed by joint clustering (Louvain) and UMAP. Recommended when exploring rare cell states across samples or comparing sample composition.</p>
+    <h4>3.5.1 Integrated clustering</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_14_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_14_nav-tabContent">
+            <div class="tab-pane fade" id="gal_14_pane_umap" role="tabpanel"
+                 aria-labelledby="gal_14_list_umap" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Integrate/aggr.cluster.UMAP.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_14_pane_spatial" role="tabpanel"
+                 aria-labelledby="gal_14_list_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Integrate/aggr.cluster.Spatial.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_14_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_14_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_14_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_14_list_umap"
+               data-toggle="list" href="#gal_14_pane_umap" role="tab" aria-controls="umap">umap</a>
+            <a class="list-group-item list-group-item-action" id="gal_14_list_spatial"
+               data-toggle="list" href="#gal_14_pane_spatial" role="tab" aria-controls="spatial">spatial</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.5.1 Multi-sample integration clustering (Harmony)</p>
+
+    <p class="paragraph">Samples are normalized separately with Seurat, batch effects are corrected by Harmony, then jointly clustered and visualized with UMAP. Left: integrated clusters in UMAP; right: spatial context. After integration, the same cell type from different samples should mix in UMAP; residual sample-specific grouping may indicate incomplete correction or true biological differences.</p>
+
+    <h4>3.5.2 Sample composition & integrated markers</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_15_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_15_nav-tabContent">
+            <div class="tab-pane fade" id="gal_15_pane_ratio" role="tabpanel"
+                 aria-labelledby="gal_15_list_ratio" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Integrate/aggr.CellRatio.Cluster_sample.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_15_pane_dot" role="tabpanel"
+                 aria-labelledby="gal_15_list_dot" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Integrate/aggr.cluster.top4.dot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_15_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_15_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_15_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_15_list_ratio"
+               data-toggle="list" href="#gal_15_pane_ratio" role="tab" aria-controls="ratio">ratio</a>
+            <a class="list-group-item list-group-item-action" id="gal_15_list_dot"
+               data-toggle="list" href="#gal_15_pane_dot" role="tab" aria-controls="dot">dot</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.5.2 Per-sample cell ratios & integrated markers</p>
+
+    <p class="paragraph">The ratio plot shows the fraction of each sample within every cluster, enabling cross-sample composition comparison; the integrated marker dotplot confirms subpopulations consistent across samples.</p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.6 Trajectory / Pseudotime Analysis</h3>
+<p class="paragraph">CytoTRACE (v0.3.3) first scores differentiation potential and infers the developmental root, then Monocle2 (v2.34) performs trajectory analysis based on reversed graph embedding (DDRTree) and a minimum spanning tree: (1) select ordering genes (dispersion highly variable genes); (2) DDRTree reduction and trajectory construction; (3) assign pseudotime from position on the trajectory; (4) detect branch points; (5) branch expression analysis modeling (BEAM) to find fate-determining differentially expressed genes.</p>
+    <h4>3.6.1 CytoTRACE scoring on embeddings</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_16_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_16_nav-tabContent">
+            <div class="tab-pane fade" id="gal_16_pane_Breast_cytotrace" role="tabpanel"
+                 aria-labelledby="gal_16_list_Breast_cytotrace" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.CytoTRACE.Plot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_16_pane_Cervical_cytotrace" role="tabpanel"
+                 aria-labelledby="gal_16_list_Cervical_cytotrace" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Cervical.CytoTRACE.Plot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_16_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_16_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_16_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_16_list_Breast_cytotrace"
+               data-toggle="list" href="#gal_16_pane_Breast_cytotrace" role="tab" aria-controls="Breast_cytotrace">Breast_cytotrace</a>
+            <a class="list-group-item list-group-item-action" id="gal_16_list_Cervical_cytotrace"
+               data-toggle="list" href="#gal_16_pane_Cervical_cytotrace" role="tab" aria-controls="Cervical_cytotrace">Cervical_cytotrace</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.1 CytoTRACE differentiation potential</p>
+
+    <p class="paragraph">CytoTRACE scores each cell from gene-count features, based on the observation that less-differentiated cells express a broader gene repertoire. Left panel: scores on the embedding; right panel: clusters for comparison. Higher scores indicate more stem/progenitor-like (undifferentiated) cells, lower scores more differentiated. The highest-scoring cells are used as the Monocle2 root, giving the trajectory a clear biological direction.</p>
+
+    <h4>3.6.2 CytoTRACE phenotype boxplot</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_17_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_17_nav-tabContent">
+            <div class="tab-pane fade" id="gal_17_pane_Breast_pheno" role="tabpanel"
+                 aria-labelledby="gal_17_list_Breast_pheno" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.CytoTRACE.Phenotype.Boxplot.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_17_pane_Cervical_pheno" role="tabpanel"
+                 aria-labelledby="gal_17_list_Cervical_pheno" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Cervical.CytoTRACE.Phenotype.Boxplot.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_17_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_17_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_17_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_17_list_Breast_pheno"
+               data-toggle="list" href="#gal_17_pane_Breast_pheno" role="tab" aria-controls="Breast_pheno">Breast_pheno</a>
+            <a class="list-group-item list-group-item-action" id="gal_17_list_Cervical_pheno"
+               data-toggle="list" href="#gal_17_pane_Cervical_pheno" role="tab" aria-controls="Cervical_pheno">Cervical_pheno</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.2 CytoTRACE boxplot by cell type</p>
+
+    <p class="paragraph">CytoTRACE scores are shown by cell group: y = score, x = group. Groups near 1 are more undifferentiated (candidate stem/progenitor populations); groups near 0 are more mature.</p>
+
+    <h4>3.6.3 GCS (gene-count signature) score</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_18_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_18_nav-tabContent">
+            <div class="tab-pane fade" id="gal_18_pane_Breast_gcs" role="tabpanel"
+                 aria-labelledby="gal_18_list_Breast_gcs" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.GCS.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_18_pane_Cervical_gcs" role="tabpanel"
+                 aria-labelledby="gal_18_list_Cervical_gcs" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Cervical.GCS.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_18_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_18_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_18_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_18_list_Breast_gcs"
+               data-toggle="list" href="#gal_18_pane_Breast_gcs" role="tab" aria-controls="Breast_gcs">Breast_gcs</a>
+            <a class="list-group-item list-group-item-action" id="gal_18_list_Cervical_gcs"
+               data-toggle="list" href="#gal_18_pane_Cervical_gcs" role="tab" aria-controls="Cervical_gcs">Cervical_gcs</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.3 GCS gene-count signature score</p>
+
+    <p class="paragraph">GCS normalizes the expression matrix, takes the 200 genes with the highest Pearson correlation between expression level and gene count, and uses their geometric mean as the signature score — the main component of the CytoTRACE score.</p>
+
+    <h4>3.6.4 Expressed gene count per cell</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_19_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_19_nav-tabContent">
+            <div class="tab-pane fade" id="gal_19_pane_Breast_counts" role="tabpanel"
+                 aria-labelledby="gal_19_list_Breast_counts" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.Counts.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_19_pane_Cervical_counts" role="tabpanel"
+                 aria-labelledby="gal_19_list_Cervical_counts" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Cervical.Counts.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_19_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_19_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_19_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_19_list_Breast_counts"
+               data-toggle="list" href="#gal_19_pane_Breast_counts" role="tab" aria-controls="Breast_counts">Breast_counts</a>
+            <a class="list-group-item list-group-item-action" id="gal_19_list_Cervical_counts"
+               data-toggle="list" href="#gal_19_pane_Cervical_counts" role="tab" aria-controls="Cervical_counts">Cervical_counts</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.4 Expressed gene counts</p>
+
+    <p class="paragraph">Shows the number of detected genes per cell across groups. Higher gene counts indicate a richer transcriptome, generally associated with lower differentiation.</p>
+
+    <h4>3.6.5 Monocle2 trajectory overview</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_20_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_20_nav-tabContent">
+            <div class="tab-pane fade" id="gal_20_pane_Breast_traj" role="tabpanel"
+                 aria-labelledby="gal_20_list_Breast_traj" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.root_1.trajectory.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_20_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_20_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_20_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_20_list_Breast_traj"
+               data-toggle="list" href="#gal_20_pane_Breast_traj" role="tab" aria-controls="Breast_traj">Breast_traj</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.5 Trajectory overview</p>
+
+    <p class="paragraph">Monocle2 builds the trajectory via DDRTree (reversed graph embedding) and a minimum spanning tree: each dot is a cell, edges are differentiation paths. The root is chosen from the CytoTRACE-inferred start; inter-node distance reflects transcriptomic difference.</p>
+
+    <h4>3.6.6 Trajectory colored by State</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_21_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_21_nav-tabContent">
+            <div class="tab-pane fade" id="gal_21_pane_Breast_state" role="tabpanel"
+                 aria-labelledby="gal_21_list_Breast_state" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.root_1.trajectory.state.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_21_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_21_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_21_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_21_list_Breast_state"
+               data-toggle="list" href="#gal_21_pane_Breast_state" role="tab" aria-controls="Breast_state">Breast_state</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.6 Trajectory by State</p>
+
+    <p class="paragraph">State is an unsupervised partition by DDRTree (cannot be manually set), with no one-to-one mapping to cell type or Seurat clusters; State numbers carry no biological meaning. The root number refers to the State used as start point.</p>
+
+    <h4>3.6.7 Cells ordered by pseudotime</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_22_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_22_nav-tabContent">
+            <div class="tab-pane fade" id="gal_22_pane_Breast_pseudo" role="tabpanel"
+                 aria-labelledby="gal_22_list_Breast_pseudo" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.root_1.trajectory.Pseudotime.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_22_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_22_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_22_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_22_list_Breast_pseudo"
+               data-toggle="list" href="#gal_22_pane_Breast_pseudo" role="tab" aria-controls="Breast_pseudo">Breast_pseudo</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.7 Trajectory by pseudotime</p>
+
+    <p class="paragraph">Each cell receives a pseudotime from its position along the trajectory: darker = earlier (closer to the root / undifferentiated), lighter = later (more differentiated). Pseudotime quantifies relative progress along differentiation.</p>
+
+    <h4>3.6.8 Trajectory colored by cluster</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_23_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_23_nav-tabContent">
+            <div class="tab-pane fade" id="gal_23_pane_Breast_cluster" role="tabpanel"
+                 aria-labelledby="gal_23_list_Breast_cluster" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.root_1.trajectory.cluster.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_23_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_23_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_23_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_23_list_Breast_cluster"
+               data-toggle="list" href="#gal_23_pane_Breast_cluster" role="tab" aria-controls="Breast_cluster">Breast_cluster</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.8 Trajectory by cluster</p>
+
+    <p class="paragraph">Cells are colored by cluster to show where each population sits on the trajectory — which groups are upstream (progenitor) vs. downstream (terminally differentiated) — building a developmental hierarchy.</p>
+
+    <h4>3.6.9 Pseudotime in spatial context</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_24_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_24_nav-tabContent">
+            <div class="tab-pane fade" id="gal_24_pane_Breast_pseudotime_spatial" role="tabpanel"
+                 aria-labelledby="gal_24_list_Breast_pseudotime_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Breast.root_1.trajectory.Pseudotime_spatial.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_24_pane_Cervical_pseudotime_spatial" role="tabpanel"
+                 aria-labelledby="gal_24_list_Cervical_pseudotime_spatial" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Trajectory/Cervical.root_2.trajectory.Pseudotime_spatial.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_24_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_24_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_24_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_24_list_Breast_pseudotime_spatial"
+               data-toggle="list" href="#gal_24_pane_Breast_pseudotime_spatial" role="tab" aria-controls="Breast_pseudotime_spatial">Breast_pseudotime_spatial</a>
+            <a class="list-group-item list-group-item-action" id="gal_24_list_Cervical_pseudotime_spatial"
+               data-toggle="list" href="#gal_24_pane_Cervical_pseudotime_spatial" role="tab" aria-controls="Cervical_pseudotime_spatial">Cervical_pseudotime_spatial</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.6.9 Pseudotime spatial overlay</p>
+
+    <p class="paragraph">Pseudotime of each cell is mapped back to its in-situ spatial coordinate on the tissue; darker to lighter colors represent early to late pseudotime (early = closer to the root). This overlay shows the spatial gradient of the developmental process — where early/late cells sit in the tissue (e.g. tumour margin vs. core, proliferative zones) — linking the trajectory to tissue architecture.</p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>3.7 Cell-Cell Communication Analysis</h3>
+<p class="paragraph">Cell-cell communication is inferred with CellChat (v2.1.2): over-expressed ligand-receptor interactions are identified against the CellChatDB, communication probabilities are computed by permutation test (computeCommunProb), aggregated by pathway (computeCommunProbPathway) into networks (aggregateNet), with network roles and communication patterns derived downstream. Outputs are organized in 1.Stats–8.Patterns folders; this section shows the 1.Stats overview.</p>
+    <h4>3.7.1 Ligand-receptor communication (bubble)</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_25_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_25_nav-tabContent">
+            <div class="tab-pane fade" id="gal_25_pane_Breast_all_lr" role="tabpanel"
+                 aria-labelledby="gal_25_list_Breast_all_lr" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.all_LR.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_25_pane_Cervical_all_lr" role="tabpanel"
+                 aria-labelledby="gal_25_list_Cervical_all_lr" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.all_LR.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_25_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_25_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_25_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_25_list_Breast_all_lr"
+               data-toggle="list" href="#gal_25_pane_Breast_all_lr" role="tab" aria-controls="Breast_all_lr">Breast_all_lr</a>
+            <a class="list-group-item list-group-item-action" id="gal_25_list_Cervical_all_lr"
+               data-toggle="list" href="#gal_25_pane_Cervical_all_lr" role="tab" aria-controls="Cervical_all_lr">Cervical_all_lr</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.7.1 All LR pairs across cell pairs</p>
+
+    <p class="paragraph">CellChat computes a communication probability for each ligand-receptor pair between cell-type pairs, tested by permutation. In the bubble plot: y = LR pair, x = cell pair, size = significance, color = probability (red = high, blue = low). Significant (p<0.05) high-probability pairs are active communication molecules.</p>
+
+    <h4>3.7.2 Interaction count / strength networks</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_26_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_26_nav-tabContent">
+            <div class="tab-pane fade" id="gal_26_pane_Breast_counts" role="tabpanel"
+                 aria-labelledby="gal_26_list_Breast_counts" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.interaction_counts.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_26_pane_Breast_weights" role="tabpanel"
+                 aria-labelledby="gal_26_list_Breast_weights" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.interaction_weights.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_26_pane_Cervical_counts" role="tabpanel"
+                 aria-labelledby="gal_26_list_Cervical_counts" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.interaction_counts.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_26_pane_Cervical_weights" role="tabpanel"
+                 aria-labelledby="gal_26_list_Cervical_weights" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.interaction_weights.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_26_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_26_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_26_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_26_list_Breast_counts"
+               data-toggle="list" href="#gal_26_pane_Breast_counts" role="tab" aria-controls="Breast_counts">Breast_counts</a>
+            <a class="list-group-item list-group-item-action" id="gal_26_list_Breast_weights"
+               data-toggle="list" href="#gal_26_pane_Breast_weights" role="tab" aria-controls="Breast_weights">Breast_weights</a>
+            <a class="list-group-item list-group-item-action" id="gal_26_list_Cervical_counts"
+               data-toggle="list" href="#gal_26_pane_Cervical_counts" role="tab" aria-controls="Cervical_counts">Cervical_counts</a>
+            <a class="list-group-item list-group-item-action" id="gal_26_list_Cervical_weights"
+               data-toggle="list" href="#gal_26_pane_Cervical_weights" role="tab" aria-controls="Cervical_weights">Cervical_weights</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.7.2 Communication network between cell types</p>
+
+    <p class="paragraph">Nodes are cell types and edges are interactions: in interaction_counts, edge thickness = number of interactions; in interaction_weights, thickness = interaction strength. Arrows point from sender to receiver. Denser/thicker edges indicate more active communication; hubs are often key senders or receivers.</p>
+
+    <h4>3.7.3 Interaction count heatmap</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_27_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_27_nav-tabContent">
+            <div class="tab-pane fade" id="gal_27_pane_Breast_count_heat" role="tabpanel"
+                 aria-labelledby="gal_27_list_Breast_count_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.interaction_counts.heatmap.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_27_pane_Cervical_count_heat" role="tabpanel"
+                 aria-labelledby="gal_27_list_Cervical_count_heat" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.interaction_counts.heatmap.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_27_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_27_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_27_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_27_list_Breast_count_heat"
+               data-toggle="list" href="#gal_27_pane_Breast_count_heat" role="tab" aria-controls="Breast_count_heat">Breast_count_heat</a>
+            <a class="list-group-item list-group-item-action" id="gal_27_list_Cervical_count_heat"
+               data-toggle="list" href="#gal_27_pane_Cervical_count_heat" role="tab" aria-controls="Cervical_count_heat">Cervical_count_heat</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.7.3 Heatmap of interaction counts</p>
+
+    <p class="paragraph">Rows = senders, columns = receivers; color from light to dark = increasing interaction count. Marginal bars show each cell type’s total out-coming / in-coming communication.</p>
+
+    <h4>3.7.4 Signaling pathway similarity grouping</h4>
+
+    <p class="center"><div class="row">
+    <div class="col-1">
+        <div id="gal_28_button_prev" class="button_prev" onclick="prev(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_prev"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="8789.5,4902.8 8789.5,5846.4 6801.7,8000 8789.5,10253.6 8789.5,11097.2 5930.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="tab-content" id="gal_28_nav-tabContent">
+            <div class="tab-pane fade" id="gal_28_pane_Breast_functional" role="tabpanel"
+                 aria-labelledby="gal_28_list_Breast_functional" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.signaling_groups.functional.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_28_pane_Breast_structural" role="tabpanel"
+                 aria-labelledby="gal_28_list_Breast_structural" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Breast.signaling_groups.structural.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_28_pane_Cervical_functional" role="tabpanel"
+                 aria-labelledby="gal_28_list_Cervical_functional" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.signaling_groups.functional.png" />
+            </div>
+            <div class="tab-pane fade" id="gal_28_pane_Cervical_structural" role="tabpanel"
+                 aria-labelledby="gal_28_list_Cervical_structural" onclick="trans(this.id)">
+                <img class="img-gallery" src="src/pictures/Communication/Cervical.signaling_groups.structural.png" />
+            </div>
+        </div>
+    </div>
+    <div class="col-1">
+        <div id="gal_28_button_next" class="button_next" onclick="next(this.id)">
+            <svg viewbox="0 0 16000 16000" class="svg_next"><circle class="c" cx="8000" cy="8000" r="6080"></circle><polygon class="a" points="7210.5,4902.8 7210.5,5846.4 9198.3,8000 7210.5,10253.6 7210.5,11097.2 10069.5,8000"></polygon></svg>
+        </div>
+    </div>
+    <div class="col-4">
+        <input class="form-control" id="gal_28_InputList" type="text" placeholder="Search..">
+        <div class="list-group" id="gal_28_list-tab" role="tablist">
+            <a class="list-group-item list-group-item-action" id="gal_28_list_Breast_functional"
+               data-toggle="list" href="#gal_28_pane_Breast_functional" role="tab" aria-controls="Breast_functional">Breast_functional</a>
+            <a class="list-group-item list-group-item-action" id="gal_28_list_Breast_structural"
+               data-toggle="list" href="#gal_28_pane_Breast_structural" role="tab" aria-controls="Breast_structural">Breast_structural</a>
+            <a class="list-group-item list-group-item-action" id="gal_28_list_Cervical_functional"
+               data-toggle="list" href="#gal_28_pane_Cervical_functional" role="tab" aria-controls="Cervical_functional">Cervical_functional</a>
+            <a class="list-group-item list-group-item-action" id="gal_28_list_Cervical_structural"
+               data-toggle="list" href="#gal_28_pane_Cervical_structural" role="tab" aria-controls="Cervical_structural">Cervical_structural</a>
+        </div>
+    </div>
+</div></p>
+<p class="name_fig">Figure 3.7.4 Functional & structural pathway groups</p>
+
+    <p class="paragraph">CellChat quantifies similarity between significant pathways and groups them: high functional similarity means similar sender/receiver groups (functionally similar or redundant pathways); structural similarity considers only network structure. Pathways grouped together (e.g. immune MIF, MHC-I) can be interpreted jointly.</p>
+
+    <p class="tremark">The above are communication overview results; finer per-cell-type networks (2.Split), per-pathway networks/heatmaps/LR contributions/gene expression (3.Pathways-6.Violin), network roles Sender/Receiver/Mediator/Influencer (7.Network_scores) and communication patterns (8.Patterns) are in the Communication/{sample}/ result folders.</p>
+
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h2>4 Notes</h2>
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>Analysis Software and Versions</h3>
+<table class="gy2" width="60%" align="center" cellpadding="5" cellspacing="0">
+    <tr><th>Analysis</th><th>Software</th><th>Version</th></tr>
+    <tr><td>Data parsing</td><td>Atera onboard</td><td>—</td></tr>
+    <tr><td>QC & clustering</td><td>Seurat</td><td>5.1.0</td></tr>
+    <tr><td>Enrichment</td><td>clusterProfiler</td><td>4.x</td></tr>
+    <tr><td>Cell type annotation</td><td>SingleR</td><td>2.x</td></tr>
+    <tr><td>Integration</td><td>Seurat / Harmony</td><td>5.1.0 / 1.1.0</td></tr>
+    <tr><td>Trajectory</td><td>Monocle2 / CytoTRACE</td><td>2.34.0 / 0.3.3</td></tr>
+    <tr><td>Cell communication</td><td>CellChat</td><td>2.1.2</td></tr>
+</table>
+<a name="Methods"></a>
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h3>Methods</h3>
+<p class="paragraph">See the <a href="src/Methods.pdf" target="_blank" title="点击打开">Methods document</a></p>
+
+<p class="head"><a href="#home" title="Back to Home"><img class="logo" align="left" src="src/images/logo.png" /></a><a>Novogene Co., Ltd.</a><hr /></p>
+<h2>5 References</h2>
+<p class="ref">[1] 10X Genomics. Atera WTA Spatial Transcriptomics User Guide.</p>
+<p class="ref">[2] Stuart T, et al. Cell. 2019. Comprehensive Integration of Single-Cell Data.</p>
+<p class="ref">[3] Gulati GS, et al. Science. 2020. Single-cell transcriptional diversity is a hallmark of developmental potential.</p>
+<p class="ref">[4] Qiu X, et al. Nat Methods. 2017. Reversed graph embedding resolves complex single-cell trajectories.</p>
+<p class="ref">[5] Jin S, et al. Nat Commun. 2021. CellChat for systematic inference of cell-cell communication.</p>
+</div>
+</body>
+</html>
