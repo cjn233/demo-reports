@@ -1,0 +1,188 @@
+
+# 结果展示及说明
+
+##  数据质控与统计
+
+***
+
+&emsp;&emsp;ONT是基于纳米孔测序的单分子测序技术，根据不同碱基的带电性质不同，通过电信号的差异检测相应碱基类别。采用递归神经网络（Recurrent Neural Network）算法对碱基进行判读，转化为原始测序序列(Sequenced Reads)，我们称之为Raw Data或Raw Reads，结果以FASTQ(简称为fq)文件格式存储，其中包含测序序列(reads)的序列信息及其对应的测序质量信息。后续采用Nanopack中的NanoFilt软件对序列进行过滤，最终得到的数据即为clean data。
+
+
+### 数据统计
+
+&emsp;&emsp;数据统计结果见下表：
+
+<p class='mark'>表<font face="Times New Roman">4.1.1 数据统计结果</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/ont_Datastat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',columnDefs = list(list(className = 'dt-center')),buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">Sample</font>**：样品名称
+- **<font face="Times New Roman">Total_bases(G)</font>**：数据量
+- **<font face="Times New Roman">Read_number</font>**：reads的数目
+- **<font face="Times New Roman">Read_mean_length</font>**：reads的平均长度
+- **<font face="Times New Roman">Read_length_N50 </font>**: 将得到的 reads 按照长度从长到短排序，依次累加到 reads 的长度直至不小于总长 50% 时的 reads 的长度
+- **<font face="Times New Roman">Read_mean_quality</font>**：所有reads平均质量值。
+
+
+### 最高碱基质量值与长度关系
+
+&emsp;&emsp; 平均碱基质量值最高的5条read的碱基质量值和长度信息如下所示：
+
+<p class='mark'>表<font face="Times New Roman">4.1.2 平均碱基质量值最高的5条read的碱基质量值以及对应的长度统计表</p>
+
+
+```{r }
+library(DT)
+data <- read.delim('file/ont_qualityStat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">mean_quality</font>**：平均质量值
+- **<font face="Times New Roman">length(bp)</font>**：read长度
+
+
+### 最大长度和平均碱基质量值关系：
+
+&emsp;&emsp; 最长的5条read的长度和平均碱基质量值信息如下所示：
+
+<p class='mark'>表<font face="Times New Roman">4.1.3 最长的5条read的长度以及对应的平均碱基质量值统计表</p>
+
+
+```{r }
+library(DT)
+data <- read.delim('file/ont_Lengthstat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">mean_quality</font>**：平均质量值
+- **<font face="Times New Roman">length(bp)</font>**：read长度
+
+&emsp;&emsp;根据数据统计结果，绘制reads长度分布图：
+
+```{r}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/raw_data/","*.HistogramReadlength.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.HistogramReadlength.png"="","src/images/raw_data//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+```
+
+<p class='mark'>图<font face="Times New Roman">4.1.1 </font> 长度分布图：横坐标（长度）；纵坐标（<font face="Times New Roman">reads</font>数）</p>
+
+&emsp;&emsp;为了更加直观的展示，根据reads的长度与其平均质量值，绘制相应的核密度图。上方密度图表示的是reads长度分布，右侧密度图表示的是reads平均质量值分布。
+
+```{r}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/raw_data/","*.LengthvsQualityScatterPlot_kde.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.LengthvsQualityScatterPlot_kde.png"="","src/images/raw_data//"=""))
+bsselect(state_plots,type="img",frame_height = "500",height='25%',width='50%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+```
+
+<p class='mark'>图<font face="Times New Roman">4.1.2 reads</font> 的长度与其平均质量值的核密度图 </p>
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+
+
+## 全长转录本分析
+
+### 全长序列分析
+
+***
+
+&emsp;&emsp;通过Pinfish流程进行全长转录本的分析，具体分析过程如下：
+
+1. 使用Pychopper进行全长转录本的鉴定（是否具有3’ 和5’ primer来鉴定全长）以及方向校正；
+2. 使用Minimap2将全长序列比对到参考基因组上，并根据比对结果进行聚类；
+3. 使用Minimap2将上一步得到的聚类结果再次比对到参考基因组上，提高聚类效率，得到Consensus序列，以便后续进行结构注释；
+4. 使用Gffcompare软件对Consensus序列进行注释。
+5. 对Gffcompare和Consensus结果进行整理，得到已知转录本和新转录本的信息。
+
+
+### 全长转录本分类统计
+
+<p class='mark'>表<font face="Times New Roman">4.2.1  全长转录本分类统计结果</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/fullLength_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">  Sample </font> ** : 样品名称；
+- **<font face="Times New Roman">  Effective Reads </font> ** : reads数目；
+- **<font face="Times New Roman">  Full length </font> ** : 全长reads数；
+- **<font face="Times New Roman">  Average FL read length </font> ** : 全长reads平均长度；
+- **<font face="Times New Roman">  Min length </font> ** : Full length序列最小长度；
+- **<font face="Times New Roman">  Max length </font> ** : Full length序列最大长度；
+- **<font face="Times New Roman">  Full length(+) </font> ** : 正链的FL序列数目；
+- **<font face="Times New Roman">  Full length(-) </font> ** : 负链的FL序列数目；
+- **<font face="Times New Roman">  FL/Reads </font> ** : Full length序列占测序序列的比例；
+
+
+&emsp;&emsp;统计各个样品的Full Length长度并做Full Length长度分布图：
+
+```{r}
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/distribution/","*.fl_reads_distri.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.fl_reads_distri.png"="","src/images/distribution//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+```
+
+<p class='mark'>图<font face="Times New Roman">4.2.1 </font> 长度分布图：横坐标（长度）；纵坐标（<font face="Times New Roman">reads</font>数）</p>
+
+
+### Consensus序列分析
+
+&emsp;&emsp;Minimap2 是 Pinfish 流程中推荐使用的比对软件,运行时间短,是目前ONT三代转录组测序与参考基因组比对最常用的软件。使用Minimap2 软件进行比对，根据比对的结果进行聚类，得到Consensus序列，结果如下所示:
+
+<p class='mark'>表4.2.2 全长转录本分类统计结果果</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/consensus_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman"> Sample </font> ** :样品名称；
+- **<font face="Times New Roman"> Full length reads </font> ** :参与生成consensus序列的Full length序列数；
+- **<font face="Times New Roman"> Mapping stat </font> ** : Full length序列与参考基因组的mapping率；
+- **<font face="Times New Roman"> consensus reads </font> ** :聚类之后得到的一致性序列的reads数；
+- **<font face="Times New Roman"> Min length </font> ** :最短的consensus reads长度；
+- **<font face="Times New Roman"> Max length </font> ** :最长的consensus reads长度；
+- **<font face="Times New Roman"> Average consensus reads length </font> ** :consensus reads平均长度；
+- **<font face="Times New Roman"> N50 </font> ** :将得到的consensus reads按照长度从大到小排序，依次累加consensus reads的长度直至不小于总长50%的consensus reads的长度；
+- **<font face="Times New Roman"> GC content </font> ** :生成的consensus序列中GC碱基比例；
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+

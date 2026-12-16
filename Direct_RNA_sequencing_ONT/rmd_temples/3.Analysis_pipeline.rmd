@@ -1,0 +1,39 @@
+
+# 信息分析流程
+
+***
+
+&emsp;&emsp;诺禾致源拥有系统的信息分析流程，获取全面测序数据信息，生物信息流程如下:
+
+
+<img class="normal1" style="width:750px;" src="src/analysis_pipe.png">
+
+<p class="mark">图<font face="Times New Roman">3.1 </font>信息分析技术流程</p>
+
+
+**（1）Iso-Seq下机数据处理**
+
+&emsp;&emsp;采用Oxford Nanopore官方软件Dorado对原始序列进行basecalling，对序列长度和质量进行过滤（length_100，quality_9）得到clean data。通过Pinfish软件进行全长转录本的鉴定；然后使用Minimap 2软件进行比对，根据比对的结果进行聚类，得到Consensus序列；最后使用Gffcompare软件对Consensus序列进行注释并对结果进行整理，得到已知转录本和新转录本的信息；
+
+**（2）功能注释**
+
+&emsp;&emsp;对鉴定出的新转录本进行数据库功能注释；
+
+**（3）结构分析**
+
+&emsp;&emsp;包括新基因预测及数据库注释、可变剪切分析、新转录本鉴定、转录因子分析、LncRNA分析；
+
+**（4）差异富集分析**
+
+&emsp;&emsp;包括基因/转录本表达水平分析、差异基因/转录本分析、及差异基因的GO、KEGG富集分析和聚类分析。。
+
+
+&emsp;&emsp;**注：**此分析流程图包括该产品的所有分析内容，本项目具体分析内容以此报告为准。
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>

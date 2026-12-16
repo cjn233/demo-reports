@@ -1,0 +1,54 @@
+
+# 附录
+
+***
+
+## <font face="Arial">methods</font>
+
+&emsp;&emsp;为了方便用户撰写文章，我们准备了数据分析所涉及到的[英文版<font face="Arial">methods</font>](src/method.pdf)
+
+&emsp;&emsp;为了方便用户撰写文章，我们准备了数据分析所涉及到的[验证方法](src/验证方法.pdf)
+
+## 结果文件解压方法
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/file_decompress.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T)  %>%
+column_spec(1,bold=T) %>%
+row_spec(0,bold=T,color="white",background="#4C9102") %>%
+collapse_rows(columns=1:2)
+```
+
+## 结果文件格式说明
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/file_format.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T) %>%
+column_spec(1,bold=T) %>%
+row_spec(0,bold=T,color="white",background="#4C9102") %>%
+collapse_rows(columns=1:2)
+```
+
+## 分析软件列表及版本
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/software_list.xls')
+kable(data,table.attr = "class=\"nowrap\"","html",align="c") %>%
+kable_styling(full_width=T) %>%
+column_spec(1,bold=T) %>%
+row_spec(0,bold=T,color="white",background="#4C9102") %>%
+collapse_rows(columns=1:2)
+```
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+

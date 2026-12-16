@@ -1,0 +1,28 @@
+分析内容	软件	版本	参数	备注	软件链接
+原始数据处理	Nanofilt	2.5.0	-l 100 -q 7 -s summary.txt	质控	https://github.com/wdecoster/nanofilt
+基因结构分析	Pychopper 	V1.0	-b primer.fa -i raw.fq -t 200 -s 98	进行全长转录本的鉴定以及方向校正;	https://github.com/nanoporetech/pychopper
+基因结构分析	Minimap2	2.16-r922	-k 14 -uf -ax splice	参考基因组比对 	https://github.com/lh3/minimap2
+基因结构分析	flair	V1.7	默认参数	根据与参考基因组比对结果,对转录本进行聚类,去冗余	https://github.com/BrooksLabUCSC/flair
+基因结构分析	racon 	v1.3.2	-c 5 -t 4	序列校正	https://github.com/isovic/racon
+基因结构分析	Gffcompare 	v0.11.2	-r ref.gtf -R -M -C -K 	根据参考基因组的 gtf 文件对 Consensus 序列 进行注释;得到已知转录本和新转录本的信息; 	https://github.com/gpertea/gffcompare
+数据库功能注释	Diamond blastx 	v0.8.36	--more-sensitive -k 10;-e 1e-5;-f 6;-p 4	NR、KOG/COG、Swiss-prot、KEGG 	https://github.com/bbuchfink/diamond
+数据库功能注释	ncbi-blast- 2.7.1+ blastn	V2.7.1	-outfmt 6;-evalue 1e-5;-max_target_seqs 10;-num_threads 4	NT 注释 	ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/
+数据库功能注释	Hmmscan 	v3.1b2	--acc; --domtblout 	Pfam 注释 	http://hmmer.org/download.html
+可变剪接分析	SUPPA 	V2.3	默认参数 	可变剪接鉴定 	https://bitbucket.org/regulatorygenomicsupf/suppa
+转录因子鉴定	植物:iTAK 	iTAK:1.7a	-f 3F	转录因子鉴定 	https://github.com/kentnf/iTAK/
+转录因子鉴定	动物:AnimalTFDB		-f 3F	AnimalTFDB :2.0	http://bioinfo.life.hust.edu.cn/AnimalTFDB/
+lncRNA分析	CPC	v0.9	默认参数	编码潜能预测	http://cpc.cbi.pku.edu.cn/
+lncRNA分析	CNCI	V2	默认参数	编码潜能预测	https://github.com/www-bioinfo-org/CNCI
+lncRNA分析	PLEK	v1.2	默认参数	编码潜能预测	https://sourceforge.net/projects/plek/
+lncRNA分析	PfamScan	V1.6	默认参数	蛋白结构域检测	https://www.ebi.ac.uk/seqdb/confluence/display/THD/PfamScan
+融合基因鉴定	GMAP 	v2017-06-20	--max-intronlength-ends 50000;-f 4;-z sense_force; -n 0	融合基因鉴定 	http://research-pub.gene.com/gmap/
+比对定量	salmon 	v0.14.1	quant --noErrorModel -p 4 -t ref_transcript.fa -l U -a sample.bam 	转录本，基因定量 	https://github.com/COMBINE-lab/salmon/
+差异表达分析	DEseq 	v1.10.1	qvalue < 0.05	有生物学重复 	http://www.bioconductor.org/packages/release/bioc/html/DESeq.html
+差异表达分析	DEGseq 	v1.12.0	|log2(FoldCha nge)| > 1 & qvalue < 0.005	无生物学重复 	http://www.bioconductor.org/packages/release/bioc/html/DEGseq.html
+GO富集	GOSeq	V1.10.0	Corrected P- Value<0.05	GO 富集分析 	http://www.bioconductor.org/packages/release/bioc/html/goseq.html
+KEGG富集	KOBAS	v3.0	Corrected P-Value<0.05	KEGG 富集分析 	http://kobas.cbi.pku.edu.cn/download.php
+甲基化分析	tombo	1.5.1	默认参数	https://github.com/nanoporetech/tombo
+motif分析	MEME	5.4.1	默认参数	https://meme-suite.org/meme
+m6A甲基化位点识别及motif分析	MINES	-	默认参数	https://github.com/YeoLab/MINES
+可视化作图	R	4.1.0	-	https://www.r-project.org/
+polyA分析软件	nanopolish	0.14.0	默认参数	https://github.com/jts/nanopolish.git

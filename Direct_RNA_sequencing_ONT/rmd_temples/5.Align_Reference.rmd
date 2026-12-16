@@ -1,0 +1,74 @@
+
+## 参考基因组比对分析
+
+***
+
+### 比对结果统计
+
+<font face="Times New Roman">根据Minimap2第二次的比对结果将序列分为三种类型：Unmapped、Reads map to '+'、Reads map to '-'。全长转录本序列同参考基因组的比对结果,见下表：
+
+
+<p class='mark'>表<font face="Times New Roman">4.3.1 </font> 第二次Minimap2 比对结果统计r</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/mapped_result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman"> Sample name </font> ** :样品名称；
+- **<font face="Times New Roman"> Total reads </font> ** :测序序列经过测序数据过滤后的数量统计；
+- **<font face="Times New Roman"> Total mapped </font> ** :能比对到基因组上的一致性序列的数量统计；一般情况下，如果不存在污染并且参考基因组选择合适的情况下，这部分数据的百分比大于 70%；
+- **<font face="Times New Roman"> Unmapped </font> ** :不能比对到基因组上的一致性序列的数量统计；
+- **<font face="Times New Roman"> Reads map to '+' </font> ** :一致性序列比对到基因组上正链的统计；
+- **<font face="Times New Roman"> Reads map to '-' </font> ** :一致性序列比对到基因组上负链的统计；
+
+
+### 全长转录本密度分析
+
+&emsp;&emsp;对Total mapped reads比对到基因组上各个染色体（分正负链）的密度进行统计，如下图所示，具体作图的方法为用滑动窗口(window size)为5K，计算窗口内部比对到碱基位置上的reads的中位数，并转化成 log2 。通过统计全长转录本在参考基因组上的分布情况，绘制密度分布图，结果如下图所示：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/density/","*density.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Density',height=450,width='95%') + settings(dots=F)
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/density/","*.density.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.density.png"="","src/images/density//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+<p class='mark'>图<font face="Times New Roman">4.3.1 </font>全长转录本在参考基因组上的分布图</p>
+<p class="mark">说明：横坐标为染色体的长度(以百万碱基为单位)，纵坐标为<font face="Times New Roman">log2(reads</font>的密度的中位数)，绿色为正链，红色为负链。（默认选择<font face="Times New Roman">15</font>条染色体进行展示，如果不足<font face="Times New Roman">15</font>条染色体，则全部展示）</p>
+
+&emsp;&emsp;正常情况下，整个染色体长度越长，该染色体内部定位的<font face="Times New Roman">reads</font>总数会越多。从定位到染色体上的<font face="Times New Roman">reads</font>数与染色体长度的关系图中，可以更加直观看出染色体长度和<font face="Times New Roman">reads</font>总数的关系。（图中最多只展示<font face="Times New Roman">15</font>条染色体）。
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/density/","*ReadsVSlength.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GmapReadsvsLength',height=450,width='95%') + settings(dots=F)
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/density/","*.ReadsVSlength.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.ReadsVSlength.png"="","src/images/density//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+
+<p class='mark'>图<font face="Times New Roman">4.3.2 Reads</font>数与染色体长度的关系图</p>
+<p class="mark">说明：横坐标为染色体的长度(单位为<font face="Times New Roman">Mb</font>)，纵坐标为<font face="Times New Roman">mapped</font>到染色体上的<font face="Times New Roman">reads</font>数(单位为<font face="Times New Roman">M</font>)，图中灰色区域表示<font face="Times New Roman">95%</font>的置信区间。）</p>
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+

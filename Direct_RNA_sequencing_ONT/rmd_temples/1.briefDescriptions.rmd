@@ -1,0 +1,42 @@
+
+```{r }
+library(knitr)
+data <- read.delim('file/project_info.xls',sep='\t',header=T)
+kable(data, table.attr = "class=\"nowrap\"","html") %>%
+row_spec(0,bold=T,color="white",background="#CED1DE") %>%
+kable_styling(bootstrap_options=c("striped","hover","condensed"))
+```
+
+
+# 概述
+
+***
+
+&emsp;&emsp;近年来，随着高通量测序技术的发展，三代测序逐渐成为基因组研究的重要手段。由于二代测序读长短，不能跨过高重复和低复杂度区域，而以Oxford Nanopore Technologies（ONT）为代表的第三代测序技术有效的解决了这个问题。与二代测序原理不同，ONT 测序是新一代基于纳米孔的单分子实时电信号测序技术<sup>[1]</sup>，利用递归神经网络（Recurrent Neural Network）算法推测碱基组成而进行测序，目前主要包括三种平台（MinION、GridION X5、PromethION），各平台的测序原理相同。诺禾采用通量最大的PromethION测序仪，构建超长片段的文库，得到超长的reads。该平台具有高通量、低成本、长读长、无GC偏好性等优势，可有效检测基因组结构变异等信息。
+
+
+**Nanopore平台优势**
+
+
+1. 超长的测序读长，可跨越高重复，低复杂度区域。可以很好的解决NGS测序无法解决的高杂合基因组组装、高重复序列等问题；
+2. 直接对DNA/RNA单分子进行测序。无需PCR扩增，没有GC偏好性，可直接读取甲基化修饰信息；
+3. 测序成本低。相比于其他测序技术，Nanopore测序对样本处理极其简单，无需DNA聚合酶或连接酶，无需dNTPs，因此其测序成本十分低廉；
+4. 仪器体积小，轻便。未来对于远离实验室的工作，例如深入疫区、郊区的工作，会带来很大的便利性。
+
+
+**Nanopore测序原理**
+
+&emsp;&emsp;Nanopore采用电信号测序技术，以单分子DNA/RNA通过生物纳米孔的电流变化推测碱基组成而进行的测序。测序的核心部件是由蛋白质构成的纳米级的小孔，称为“Pore”，将该纳米孔蛋白插在一层电阻率很高，且两侧浸没在含有离子的水溶液的薄膜上，在薄膜的两侧施加上不同的电位，离子就会通过蛋白质小孔，从膜的一侧移动到另一侧，小孔中就会有电流通过。当DNA/RNA的单链通过该小孔时，会对离子的流动造成阻碍，由于DNA/RNA分子中不同碱基化学性质存在差异，所以当单个碱基或DNA分子通过纳米孔通道时，会引起不同的电信号变化。通过对这些信号进行检测和比对，即可获取相应的碱基类型。
+
+&emsp;&emsp;膜上的嵌入蛋白，也叫Reader蛋白，是整个测序芯片的核心，一般选取天然可形成穿膜的跨膜蛋白；目前PromethION上使用的R9版的芯片用的是一个经过基因工程改造后的大肠杆菌的CsgG蛋白。
+
+&emsp;&emsp;双链DNA文库测序时，需要使用DNA解螺旋酶，来帮助解开DNA双螺旋结构，变成两条单链，以便其中一条单链能够穿过蛋白质小孔，这个解螺旋酶也被称作“Motor”蛋白，即马达（动力）蛋白。测序时，motor蛋白会附在纳米孔蛋白上，他不仅可以将双链DNA解旋成单链，同时会控制单链DNA以450bp/s的速度通过纳米孔。
+
+<img class="normal" style="width:750px;" src="src/schematic.png">
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>

@@ -1,0 +1,365 @@
+
+## 定量分析
+
+***
+
+&emsp;&emsp;基因水平和转录本水平的定量结果是分析差异表达的基础。<font face="Times New Roman">Nanopore</font>数据可直接用来定量，基因水平定量稳固可靠，在算法上容易实现，但无法精细到每个基因的不同转录本，Nanopore平台可对RNA进行直接测序，无需PCR扩增，无扩增效率和GC偏好性，直接进行转录本水平的特异性表达分析，深入挖掘条件特异性的关键转录本。
+
+
+### 基因表达水平分析
+
+***
+
+&emsp;&emsp;采用<font face="Times New Roman">salmon</font>软件对比对到参考基因组上的基因序列进行定量分析，得到各样品的基因的TPM信息如下：
+
+<p class='mark'>表<font face="Times New Roman">x.5.1</font> 基因定量统计表 </p>
+
+```{r}
+library(DT)
+data <- read.delim('file/gene_tpm_stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+- **<font face="Times New Roman">Gene_id</font>**：样品名称;
+- **<font face="Times New Roman">Sample</font>**：样本的表达量;
+
+
+#### 基因定量统计表 
+
+***
+
+&emsp;&emsp;生物学重复通常是任何生物学实验所必须的，目前主流期刊也基本要求生物学重复。生物学重复主要有两个用途：一个是证明所涉及的生物学实验操作不是偶然，而是可重复的。另一个是为了确保后续的差异基因分析得到更可靠的结果。
+
+&emsp;&emsp;样品间基因表达水平相关性是检验实验可靠性和样本选择是否合理的重要指标。相关系数越接近1，表明样品之间的表达模式越相似。<font face="Times New Roman">Encode</font>计划认为理想的取样和实验条件下，皮尔逊相关系数的平方<font face="Times New Roman">(R2) >0.92</font>。
+
+&emsp;&emsp;具体的项目中，一般样品间<font face="Times New Roman">R2 > 0.8 </font>被认为是合理的较好的生物学重复；否则需要对样品做出合适的解释，或者重新进行实验。根据各样本所有基因的TPM值计算组内及组间样本的相关性系数，绘制成热图，可直观显示组间样本差异及组内样本重复情况。样本间相关性系数越高，其表达模式越为接近，样本相关性热图如下图所示：
+
+```{r}
+library(d3heatmap)
+
+data = read.table("file/cor_pearson.xls",sep="\t",header=T)
+
+heat = data[,-1]
+rownames(heat) = data[,1]
+
+d3heatmap(heat, scale="column", colors="Blues")
+
+```
+
+<p class='mark'>图<font face="Times New Roman">x.5.1</font> 基因表达相关性分析图</p>
+<p class='mark'>说明：样品间相关系数热图，数值越接近1相关性越好。</p>
+
+
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+
+
+
+
+## 差异表达分析
+
+***
+
+### 差异表达基因分析
+
+***
+
+&emsp;&emsp;差异表达基因分析的输入数据为基因表达水平分析中得到的 <font face="Times New Roman">readcount </font> 数据，分析主要分为三部分：
+
+1) 首先对<font face="Times New Roman">readcount</font>进行标准化<font face="Times New Roman">(normalization)</font>；
+2) 然后根据模型进行假设检验概率<font face="Times New Roman">(pvalue)</font>的计算；
+3) 最后进行多重假设检验校正，得到<font face="Times New Roman">FDR</font>值（错误发现率)。
+
+针对不同情况，会采用不同的软件进行差异表达基因的分析。分析方法如下表：
+
+|类型|软件|标准化方法|pvalue计算模型|FDR计算方法|差异基因筛选标准|
+|---------|:-------------:|:----------:|:----------:|:-----------:|:---------------|
+|有生物学重复|DESeq2(Anders et al, 2014)|DESeq|负二项分布|BH|\|log2(FoldChange)\| > 0 & padj < 0.05|
+|无生物学重复|DEGseq(Wang et al, 2010)|TMM|泊松分布|BH|\|log2(FoldChange)\| > 1 & padj < 0.005|
+
+&emsp;&emsp;第 i 个基因在第 j 个样本中的readcount值为Kij，则有
+
+&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;负二项分布:$K_{ij} ～ NB(μ_{ij},σ_{ij}^2)$
+
+&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;泊松分布:$K_{ij} ～ P(μ_{ij})$
+
+
+&emsp;&emsp;差异基因的筛选标准是非常重要的，我们给出的标准<font face="Times New Roman">\|log2(FoldChange)\| > 1 & padj< 0.05 </font>是常用的经验值，在实际项目中可以根据情况灵活选择。例如，差异倍数可以选择<font face="Times New Roman">1.5</font>倍，也可以选择<font face="Times New Roman">3</font>倍，padj常用的阈值包括<font face="Times New Roman">0.01、0.05、0.1</font>等。若按照以上标准筛选得到的差异基因过少，很有可能导致后面的功能富集分析没有显著性结果。若项目实验只关注某几个基因的表达情况（如基因敲除），不在意富集结果，从下面的差异分析表格中筛选关注的那几个基因即可。反之，如果得到的差异基因数目过多，不利于后续目标基因的筛选，这个时候可使用更严格的阈值标准进行筛选，则可以使用更严格的阈值标准进行筛选。
+
+#### 差异基因列表
+
+<p class='mark'>表<font face="Times New Roman">x.4</font> 差异基因列表</p>
+
+```{r}
+library(DT)
+data <- read.delim('file/temple.DEG.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+- **<font face="Times New Roman">gene_id</font>**：基因ID；
+- **<font face="Times New Roman">Sample1_readcount</font>**：样品1校正后的readcount值；
+- **<font face="Times New Roman">Sample2_readcount</font>**：样品2校正后的readcount值；
+- **<font face="Times New Roman">Log2(FoldChange)</font>**：foldchange值取2为底的对数；
+- **<font face="Times New Roman">p_value</font>**：显著性检验的p值；
+- **<font face="Times New Roman">q_value</font>**：多重假设检验校正后的p值,值越小，表示基因表达差异越显著；
+
+
+#### 差异表达基因筛选
+
+***
+
+&emsp;&emsp;火山图可直观展示每个比较组合的差异基因分布情况，如下图所示。图中横坐标表示基因在处理和对照两组中的表达倍数变化<font face="Times New Roman">(log2FoldChange)</font>，纵坐标表示基因在处理和对照两组中表达差异的显著性水平<font face="Times New Roman">(-log10padj或-log10pvalue)</font>。为上调基因用红色点表示，下调基因用蓝色点表示。结果如图所示：
+
+```{r}///html
+library(stringr)///html
+library(bsselectR)///html
+
+state_plots <- paste0(list.files("src/images/quantification_diff_enrich/","*.Volcanoplot.png",full.names=TRUE))///html
+names(state_plots) <- str_replace_all(state_plots,c("\\.Volcanoplot.png"="","src/images/quantification_diff_enrich//"=""))///html
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```
+
+
+<p class="mark">图<font face="Times New Roman">x.4</font> 差异基因火山图</p>
+
+<p class="mark">图中横坐标为<font face="Times New Roman">log2FoldChange</font>值，纵坐标为<font face="Times New Roman">-log10padj</font>或<font face="Times New Roman">-log10pvalue</font>，蓝色的虚线表示差异基因筛选标准的阈值线</p>
+<p class="mark">说明 ： 有显著性差异表达的基因用红色点(上调)和绿色点（下调）表示，无显著性差异表达的基因用蓝色点表示；
+横坐标代表基因在不同样本中表达倍数变化；纵坐标代表基因表达量变化差异的统计学显著性。</p>
+
+
+#### 差异基因维恩图
+
+***
+
+&emsp;&emsp;韦恩图可展示不同比较组合间差异基因的重叠情况，通过韦恩图，可筛选某几个比较组合共有或独有的差异基因。若只有一个差异比较组合，默认绘制该比较组合处理组与对照组的共表达基因韦恩图。韦恩图中圈内所有数字之和代表该比较组合差异基因总数，重叠区域表示组合间共有的差异基因个数，具体如下图所示：
+
+```{r}///html
+library(stringr)///html
+library(bsselectR)///html
+state_plots <- paste0(list.files("src/images/quantification_diff_enrich/","*.DEG_Venn_diagram.png",full.names=TRUE))///html
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_Venn_diagram.png"="","src/images/quantification_diff_enrich//"=""))///html
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```
+
+<p class="mark">图<font face="Times New Roman">x.5</font> 差异基因韦恩图</p>
+
+<p class="mark">说明：不同的颜色表示不同的比较组合</p>
+<p class='mark'>说明：每个大圆圈中的数字之和代表该比较组合的差异基因总个数，圆圈交叠的部分表示组合之间共有的差异基因。 </p>
+
+
+#### 差异基因聚类分析
+
+***
+
+&emsp;&emsp;聚类分析用于判断差异基因在不同样品（实验条件下）的表达模式，表达模式类似的基因可能具有相似的功能，或者共同参与同一代谢过程或细胞通路。
+
+&emsp;&emsp;因此通过将表达模式相同或相近的基因聚集成类，可以用来推测未知基因的功能或已知基因的新功能。以不同实验条件下的差异基因的TPM值为表达水平，做层次聚类<font face="Times New Roman">(hierarchical clustering)</font>分析，不同颜色的区域代表不同的聚类分组信息，同组内的基因表达模式相近，可能具有相似的功能或参与相同的生物学过程。
+
+&emsp;&emsp;将所有比较组的差异基因取并集之后作为差异基因集。两组以上的实验，可对差异基因集进行聚类分析，将表达模式相近的基因聚在一起。
+
+&emsp;&emsp;采用主流的层次聚类对基因的<font face="Times New Roman">TPM</font>值进行聚类分析，对行<font face="Times New Roman">（row）</font>进行均一化处理<font face="Times New Roman">（Z-score）</font>。热图中表达模式相近的基因或样本会被聚集在一起，每个方格中的颜色反映的不是基因表达值，而是表达数据的行进行均一化处理后得到的数值（一般在<font face="Times New Roman">-3到3</font>之间），所以热图中的颜色只能横向比较（同一基因在不同样本中的表达情况），不能纵向比较（同一样本不同基因的表达情况）。结果文件中既有组间的聚类，也有样品间的聚类。结题报告展示了样品间的聚类，具体如下图所示：
+
+
+<img class="normal" src="src/images/quantification_diff_enrich/Hcluster_heatmap.png">
+
+
+<p class="mark">图<font face="Times New Roman">x.6</font> 整体TPM层次聚类图</p>
+
+<p class='mark'>说明：整体TPM层次聚类图，将log10(TPM+1)值进行归一化转换(scale number)并进行聚类，
+红色表示高表达基因，蓝色表示低表达基因，颜色从红到蓝，表示log10(TPM+1)从大到小 </p>
+
+
+&emsp;&emsp;除了差异基因表达量TPM层次聚类分析，我们还分别用<font face="Times New Roman">H-cluster、K-means和SOM</font>三种方法对差异基因的相对表达水平值<font face="Times New Roman">log2(ratios)</font>进行聚类。不同的聚类算法分别将差异基因分为若干<font face="Times New Roman">cluster</font>，同一<font face="Times New Roman">cluster</font>中的基因在不同的处理条件下具有相似的表达水平变化趋势。<font face="Times New Roman">cluster</font>聚类结果如下：
+
+<img class="normal" src="src/images/quantification_diff_enrich/K_means_cluster.png">
+
+<p class="mark">图<font face="Times New Roman">x.7</font> cluster聚类结果图</p>
+<p class='mark'>说明：<font face="Times New Roman">log2(ratios)</font>折线图，每个子图中的灰色线条表示一个<font face="Times New Roman">cluster</font>中的基因在不同实验条件下相对表达量（以第一个样品表达量为基准，
+即红色线条所示），蓝色线条表示这个<font face="Times New Roman">cluster</font>中的所有基因在不同实验条件下相对表达量的平均值，<font face="Times New Roman">x</font>轴表示实验条件，<font face="Times New Roman">y</font>轴表示相对表达量。</p>
+
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+
+
+
+
+## 差异基因GO富集分析
+
+***
+
+&emsp;&emsp;<font face="Times New Roman">Gene Ontology</font>(简称[<font face="Times New Roman">GO</font>](http://www.geneontology.org/))是基因功能国际标准分类体系。作为基因本体联合会<font face="Times New Roman">(Gene Onotology Consortium)</font>所建立的数据库，它旨在建立一个适用于各种物种的，对基因和蛋白质功能进行限定和描述的，并能随着研究不断深入而更新的语言词汇标准。<font face="Times New Roman">GO</font>分为分子功能<font face="Times New Roman">(Molecular Function)</font>、生物过程<font face="Times New Roman">(Biological Process)</font>、和细胞组成<font face="Times New Roman">(Cellular Component)</font>三个部分。基因或蛋白质可以通过<font face="Times New Roman">ID</font>对应或者序列注释的方法找到与之对应的<font face="Times New Roman">GO</font>编号，而<font face="Times New Roman">GO</font>编号可用于对应到<font face="Times New Roman">Term</font>，即功能类别或者细胞定位。 根据实验目的筛选差异基因后，富集分析研究差异基因在<font face="Times New Roman">Gene Ontology</font>中的分布状况以期阐明实验中样本差异在基因功能上的体现。普通<font face="Times New Roman">GO</font>富集分析的原理为超几何分布，根据挑选出的差异基因计算这些差异基因同<font face="Times New Roman">GO</font>分类中某几个特定的分支的超几何分布关系，通过假设验证得到一个特定<font face="Times New Roman">p-value</font>，进而判断差异基因是否在该<font face="Times New Roman">GO</font>中出现了富集。
+
+&emsp;&emsp;我们使用<font face="Times New Roman">GOseq</font>软件进行<font face="Times New Roman">GO</font>富集分析，该软件基于<font face="Times New Roman">Wallenius non-central hyper-geometric distribution</font>相对于普通的超几何分布<font face="Times New Roman">(Hyper-geometric distribution)</font>，此分布的特点是从某个类别中抽取个体的概率与从某个类别之外抽取一个个体的概率是不同的，而这种概率的不同是通过对基因长度的偏好性进行估计得到的，从而能更为准确地计算出<font face="Times New Roman">GO term</font>被差异基因富集的概率。
+
+
+### 差异基因GO富集列表
+
+***
+
+```{r}
+library(DT)
+data <- read.delim('file/temple.DEG_GO_enrichment_result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>表<font face="Times New Roman">x.6</font> 差异表达基因列表</p>
+
+
+- **<font face="Times New Roman">GO_accession</font>**：Gene Ontology数据库中唯一的标号信息；
+- **<font face="Times New Roman">Description</font>**：Gene Ontology功能描述信息；
+- **<font face="Times New Roman">Term_type</font>**：该GO的类别；
+- **<font face="Times New Roman">Over_represented_pValue</font>**：富集分析统计学显著水平；
+- **<font face="Times New Roman">Corrected_pValue</font>**：矫正后的P-Value，一般情况下，Corrected_p-Value < 0.05 该功能为富集项；
+- **<font face="Times New Roman">DEG_list</font>**：GO注释的差异基因数目；
+- **<font face="Times New Roman">Bg_item</font>**：与该GO相关的背景（所有）基因的数目；
+- **<font face="Times New Roman">Bg_list</font>**：GO注释的背景（所有）基因的数目；
+- **<font face="Times New Roman">Gene_names</font>**：与该GO相关的差异基因的ID。
+
+
+### 差异基因GO富集柱状图
+
+***
+
+&emsp;&emsp;差异基因<font face="Times New Roman">GO</font>富集柱状图，直观的反映出在生物过程、细胞组分和分子功能富集的<font face="Times New Roman">GO term</font>上差异基因的个数分布情况。没有显著富集的结果则不展示。
+
+```{r }///html
+library(stringr)///html
+library(bsselectR)///html
+
+state_plots <- paste0(list.files("src/images/quantification_diff_enrich/","*.DEG_Enriched_GO_classification.png",full.names=TRUE))///html
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_Enriched_GO_classification.png"="","src/images/quantification_diff_enrich//"=""))///html
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```///html
+
+
+<p class="mark">图<font face="Times New Roman">x.8 GO</font> 富集柱状图</p>
+<p class='mark'>说明：横坐标为<font face="Times New Roman">GO</font>的生物过程、细胞组分、分子功能三个部分下的不同<font face="Times New Roman">Term</font>，纵坐标为在不同的<font face="Times New Roman">Term</font>中的差异基因个数。</p>
+
+
+### 差异基因GO富集DAG图
+
+***
+
+&emsp;&emsp;有向无环图<font face="Times New Roman">(Directed Acyclic Graph, DAG)</font>为差异基因<font face="Times New Roman">GO</font>富集分析结果的图形化展示方式。图中，分支代表包含关系，从上至下所定义的功 能范围越来越小，一般选取<font face="Times New Roman">GO</font>富集分析的结果前10位作为有向无环图的主节点，并通过包含关系，将相关联的<font face="Times New Roman">GO Term</font>一起展示，颜色的深浅代表富集程度。我们的项目中分别绘制生物过程、分子功能和细胞组分的<font face="Times New Roman">DAG</font>图。没有显著富集的结果则不展示。
+
+```{r}///html
+library(stringr)///html
+library(bsselectR)///html
+
+state_plots <- paste0(list.files("src/images/quantification_diff_enrich/","*_DAG.png",full.names=TRUE))///html
+names(state_plots) <- str_replace_all(state_plots,c("DEG_Enriched_GO_"="","src/images/quantification_diff_enrich//"="","\\_DAG.png"=""))///html
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```///html
+
+#.DEG_Enriched_GO_cc_DAG.png
+<p class="mark">图<font face="Times New Roman">x.9 GO</font> 差异基因GO富集DAG图</p>
+<p class='mark'>说明：每三张图分别为一个组合的细胞组分、分子功能、生物过程上富集GO的有向无环图；每个节点代表一个GO term，方框代表的是富集程度为TOP10的GO，颜色的深浅代表富集程度，颜色越深就表示富集程度越高，每个节点上展示了该TERM的名称及富集分析的Corrected p-value。</p>
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+
+
+
+## 差异基因KEGG富集分析
+
+***
+
+&emsp;&emsp;在生物体内，不同基因相互协调行使其生物学功能，通过Pathway显著性富集能确定差异表达基因参与的最主要生化代谢途径和信号转导途径。<font face="Times New Roman">KEGG(Kyoto Encyclopedia of Genes and Genomes)</font>是系统分析基因功能、基因组信息的数据库，它有助于研究者把基因及表达信息作为一个整体网络进行研究。作为<font face="Times New Roman">Pathway</font>相关的主要公共数据库，<font face="Times New Roman">KEGG</font>提供的整合代谢途径<font face="Times New Roman">(pathway)</font>查询十分出色，包括碳水化合物、核苷、氨基酸等的代谢及有机物的生物降解，不仅提供了所有可能的代谢途径，而且对催化各步反应的酶进行了全面的注解，包含有氨基酸序列、<font face="Times New Roman">PDB</font>库的链接等，是进行生物体内代谢分析、代谢网络研究的强有力工具。<font face="Times New Roman">Pathway</font>显著性富集分析以<font face="Times New Roman">KEGG</font>数据库中<font face="Times New Roman">Pathway</font>为单位，应用超几何检验，找出与整个基因组背景相比，在差异表达基因中显著性富集的<font face="Times New Roman">Pathway</font>。计算公式如下：
+
+
+$$p=1-\sum_{i=0}^{m-1}\frac{C_{M}^{i} \ast C_{N-M}^{n-i}}{C_{N}^{n}}$$
+
+<p>说明:<font face="Times New Roman">FDR≤0.05 </font> 时 ，表示差异基因在该<font face="Times New Roman">Pathway</font>中显著富集，我们使用<font face="Times New Roman">KOBAS(3.0)</font>进行<font face="Times New Roman">Pathway</font>富集分析。</p>
+
+- **<font face="Times New Roman">N</font>**：所有基因中具有<font face="Times New Roman">Pathway</font>注释的基因数目；
+- **<font face="Times New Roman">n</font>**：N中差异表达基因的数目；
+- **<font face="Times New Roman">M</font>**：所有基因中注释为某特定Pathway的基因数目；
+- **<font face="Times New Roman">m</font>**：注释为某特定Pathway的差异表达基因数目。
+
+
+### 差异基因KEGG富集列表
+
+*** 
+
+<p class='mark'>表<font face="Times New Roman">x.7</font> 差异基因KEGG富集列表</p>
+
+```{r}
+library(DT)
+data <- read.delim('file/temple.DEG_KEGG_pathway_enrichment_result.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+
+```
+
+- **<font face="Times New Roman">Term</font>**：KEGG通路的描述信息；
+- **<font face="Times New Roman">Database</font>**：KEGG数据库；
+- **<font face="Times New Roman">ID</font>**：KEGG数据库中通路唯一的编号信息；
+- **<font face="Times New Roman">Input number</font>**：与该KEGG PATHWAY相关的差异基因的数目；
+- **<font face="Times New Roman">Background number</font>**：与该KEGG PATHWAY相关的所有基因的数目；
+- **<font face="Times New Roman">P-Value</font>**：富集分析的Pvalue；
+- **<font face="Times New Roman">Corrected P-Value</font>**：显著性检验的p值；
+- **<font face="Times New Roman">Input</font>**：与该KEGG PATHWAY相关的差异基因的ID；
+- **<font face="Times New Roman">Hyperlink</font>**：富集的KEGG PAYHWAY在KEGG官网上的链接地址。
+
+
+### 差异基因KEGG富集散点图
+
+***
+
+&emsp;&emsp;散点图是<font face="Times New Roman">KEGG</font>富集分析结果的图形化展示方式。在此图中，<font face="Times New Roman">KEGG</font>富集程度通过<font face="Times New Roman">Rich factor、Qvalue</font>和富集到此通路上的基因个数来衡量。其 中<font face="Times New Roman">Rich factor</font>指该<font face="Times New Roman">pathway</font>中富集到的差异基因个数<font face="Times New Roman">(sample number)</font>与注释基因个数<font face="Times New Roman">(Background number)</font>的比值。<font face="Times New Roman">Rich factor</font>越大，表示富集的程度越大。<font face="Times New Roman">Qvalue</font>是做过多重假设检验校正之后的<font face="Times New Roman">Pvalue，Qvalue</font>的取值范围为<font face="Times New Roman">[0：1]</font>，越接近于零，表示富集越显著。我们挑选了富集最显著的20条pathway条目在该图中进行展示 ，若富集的<font face="Times New Roman">pathway</font>条目不足20条，则全部展示。
+
+
+```{r}///html
+library(stringr)///html
+library(bsselectR)///html
+
+state_plots <- paste0(list.files("src/images/quantification_diff_enrich/","*.DEG_enriched_KEGG_pathway_scatterplot.png",full.names=TRUE))///html
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_enriched_KEGG_pathway_scatterplot.png"="","src/images/quantification_diff_enrich//"=""))///html
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```///html
+
+<p class="mark">图<font face="Times New Roman">x.10 </font> 差异基因KEGG富集散点图</p>
+<p class='mark'>说明：纵轴表示pathway名称，横轴表示Rich factor，点的大小表示此pathway中差异表达基因个数多少，而点的颜色对应于不同的Qvalue范围。</p>
+
+
+### 富集KEGG通路图
+
+*** 
+
+&emsp;&emsp;为便于查看差异基因在通路图中的分布情况，我们将差异基因标注到通路图中，查看方法如下：拿到全部分析结果后，打开results结果目录 文件夹下相应比较组合的html文件，点击不同的通路名称会弹出相应的通路图。其中，包含上调基因的KO节点标红色，包含下调基因的KO节点标绿色，包含上下调的 标黄色。鼠标悬停于标记的KO节点，弹出差异基因细节框，标色同上，括号中数字为log2(Foldchange)。以上步骤可脱机实现，如连接互联网，点击各个节点，可以连接到KEGG官方数据库中各个KO的具体信息页。
+
+
+```{r}///html
+library(stringr)///html
+library(bsselectR)///html
+state_plots <- list.files("file","*.html",full.names=TRUE)///html
+names(state_plots) <- str_replace_all(state_plots,c("\\.DEG_KEGG_pathway_enrichment_add.xls_rendered_html_detail.html"=".KEGGenrich.html","file/"=""))///html
+bsselect(state_plots,type="iframe",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')///html
+```///html
+
+<p class="mark">图<font face="Times New Roman">x.11 </font> 显著富集的KEGG pathway代谢通路图</p>
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
+

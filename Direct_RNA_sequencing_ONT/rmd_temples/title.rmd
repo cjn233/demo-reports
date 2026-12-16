@@ -1,0 +1,35 @@
+---
+title: <center>**诺禾致源三代测序研究部全长转录组ONT项目报告**</center>
+output:
+  html_document:
+    css: css/styles.css
+    df_print: paged
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: cerulean
+    includes:
+      in_header: css/header.html
+---
+
+```{r setup, include=FALSE}
+# set global chunk options
+library(knitr)
+
+# description of echo
+opts_chunk$set(echo=FALSE)
+
+# description of warning
+opts_chunk$set(warning=FALSE)
+
+# description of message
+opts_chunk$set(message=FALSE)
+
+# description of include
+#opts_chunk$set(include=FALSE)
+
+# description of cache
+#opts_chunk$set(cache=TRUE)
+```
+
+

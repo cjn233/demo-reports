@@ -1,0 +1,519 @@
+
+## 基因结构分析
+
+***
+
+&emsp;&emsp;根据参考基因组比对结果，可进行转录本特征、可变剪接（AS）、新基因和新转录本鉴定、新基因数据库注释、转录因子、LncRNA预测等分析。 结构分析流程图如下：
+
+&emsp;&emsp;结构分析流程图如下：
+<img class="normal1" src="src/structure_pipe.png">
+<p class='mark'>图<font face="Times New Roman">4.4.1 </font>基因结构流程图</p>
+
+### 转录本分类及特征分析
+
+#### 全长转录本分类
+
+&emsp;&emsp;根据第二次的比对结果，将全长转录本进行分类及特征性分析：使用Gffcompare软件对Consensus序列进行注释并对结果进行整理，得到已知转录本和新转录本的信息。结果如下所示
+
+<p class='mark'>表<font face="Times New Roman">4.4.1 </font> 全长转录本分类结果统计</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/iso_type.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman"> Samplename </font> ** :样品名称；
+- **<font face="Times New Roman"> Isoforms number </font> ** :转录本数目；
+- **<font face="Times New Roman"> Isoforms of Known genes </font> ** :已知基因的转录本数目；
+- **<font face="Times New Roman"> Novel isoform of known genes </font> ** :已知基因的新转录本数目；
+- **<font face="Times New Roman"> Isoforms of novel genes </font> ** :新基因的新转录本数目；
+- **<font face="Times New Roman"> Isoform mean length </font> ** :转录本平均长度；
+- **<font face="Times New Roman"> N50 </font> ** :将得到的Isoform按照长度从大到小排序，依次累加Polished consensus reads的长度直至不小于总长50%的Isoform的长度；
+
+
+&emsp;&emsp;全长转录本分类饼图如下所示：
+
+```{r }
+
+#library(slickR)
+#state_plots <- list.files("src","*.isotype.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureIsoType',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/","*.isotype.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isotype.png"="","src/images/Gene_structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.1 </font>转录本分类饼图</p>
+
+
+#### 转录本特征性分析
+
+&emsp;&emsp;全长转录组利用ONT平台超长读长优势，绘制参考基因组已知转录本和检测到转录本的长度分布图，直观的比较两者的长度，结果如图所示:
+
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/","*.isoform_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureIsoCom',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/","*.isoform_isoform_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoform_isoform_compare.png"="","src/images/Gene_structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.2 </font>转录本长度密度分布图</p>
+<p class="mark">说明：横坐标为转录本长度，纵坐标为转录本密度。</p>
+
+
+&emsp;&emsp;全长转录组结构更为完整，与参考基因组比对可发现很多新的转录本，能够补充基因注释结果。将参考基因已知转录本和三代检测到的基因产生的转录本数目进行比较，结果如图所示：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/","*.gene_isoform_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureGeneIsoCom',height=450,width='95%') + settings(dots=F)
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/","*.gene_isoform_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.gene_isoform_compare.png"="","src/images/Gene_structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+<p class='mark'>图<font face="Times New Roman">4.4.3 </font>每个基因对应转录本数目分布图</p>
+<p class="mark">说明：横坐标为转录本数目，纵坐标为转录本数目对应基因所占的比例。</p>
+
+
+&emsp;&emsp;全长转录组可以得到转录本真实结构特征，与参考基因组比对发现更全面的转录本外显子数量。将参考基因组已知转录本和ONT检测到的转录本含有的外显子数量进行比较，结果如图所示:
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/","*.isoform_exon_compare.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureIsoExonCom',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/","*.isoform_exon_compare.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoform_exon_compare.png"="","src/images/Gene_structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.2 </font>每个转录本对应的外显子数目分布图</p>
+<p class="mark">说明：横坐标为外显子数目，纵坐标为外显子数目对应转录本所占的比例。</p>
+
+
+### 可变剪接分析
+
+&emsp;&emsp;可变剪接（Alternative Splicing,AS）是一个过程，即某些基因的一个mRNA前体通过不同的剪接方式（选择不同的剪接位点）产生不同的mRNA剪接异构体，这一过程称为可变剪接(或选择性剪接) 。可变剪接是调节基因表达和产生蛋白质组多样性的重要机制，是导致真核生物基因和蛋白质数量较大差异的重要原因。
+
+&emsp;&emsp;SUPPA<sup>[2]</sup>软件是一款适用于<font face="Times New Roman">RNA-Seq</font>数据可变剪接分析的软件，它不仅可以对可变剪接事件进行分类，还可以对不同样本间可变剪接事件的差异进行分析。<font face="Times New Roman">SUPPA</font>识别的7种可变剪接类型如下图所示：
+
+
+<img class="normal1" src="src/as_method.png">
+
+<p class="mark">说明：</p>
+
+- **<font face="Times New Roman">SE(Skipped exon)</font>**：外显子跳跃；
+- **<font face="Times New Roman">MX(Mutually exclusive exon)</font>**：外显子互斥；
+- **<font face="Times New Roman">A5(Alternative 5' splice site)</font>**：5'端可变剪接；
+- **<font face="Times New Roman">A3(Alternative 3' splice site)</font>**：3'端可变剪接；
+- **<font face="Times New Roman">RI(Retained intron)</font>**：内含子滞留；
+- **<font face="Times New Roman">AF(Alternative first exon)</font>**：起始外显子可变剪接；
+- **<font face="Times New Roman">AL(Alternative last exon)</font>**：终止外显子可变剪接。
+
+&emsp;&emsp;发生的可变剪接事件的种类及数量统计如下：
+
+<p class='mark'>表<font face="Times New Roman">4.5.1 </font> 可变剪接事件统计结果</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/as_type.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">Sample name</font>**：样品名称
+- **<font face="Times New Roman">Total genes</font>**：全长转录本注释到的基因总数；
+- **<font face="Times New Roman">SE</font>**：发生外显子跳跃事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">MX</font>**：发生外显子互斥事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">RI</font>**：发生内含子滞留事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">A5</font>**：发生5'端可变事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">A3</font>**：发生3'端可变事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">AF</font>**：发生起始外显子可变事件的基因数目及占被注释基因总数的比例；
+- **<font face="Times New Roman">AL</font>**：发生终止外显子可变事件的基因数目及占被注释基因总数的比例。
+
+&emsp;&emsp;发生可变剪接基因的可变剪接位点及可变剪接转录本结果如下所示：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/AS/","*.AS.3dpie.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureAS',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/AS/","*.pi.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.pi.png"="","src/images/Gene_structure/AS//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.5.2 </font>可变剪接事件饼图</p>
+
+&emsp;&emsp;对于每一个可变剪接类型，统计其发生可变剪接的位点及发生可变剪接的转录本。
+
+<p class='mark'>表<font face="Times New Roman">4.5.3 </font> 可变剪接事件结果统计表</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/as_event.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">Chr_id</font>**：该基因注释到的染色体<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Gene_id</font>**：发生这个可变剪接的基因<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Type</font>**：可变剪接类型；
+- **<font face="Times New Roman">Strand</font>**：基因的正负链信息；
+- **<font face="Times New Roman">Alt_exon_pos</font>**：发生可变剪接的外显子的起止点信息（起点-终点）；
+- **<font face="Times New Roman">Alt_trans</font>**：发生这个可变剪接的转录本；
+- **<font face="Times New Roman">Total_trans</font>**：支持这个可变剪接事件的所有转录本ID。
+
+
+
+### 新基因和新转录本分析
+
+**新基因预测**：根据转录本与参考基因组的<font face="Times New Roman">mapping</font>结果，将比对到参考基因组<font face="Times New Roman">gtf</font>文件未注释区域的<font face="Times New Roman">reads</font>定义为是新基因。
+
+<p class='mark'>表<font face="Times New Roman">4.4.3.1 </font> 新基因预测结果统计</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/NovoGene.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">GeneID</font>**：基因<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Chromosome</font>**：染色体<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Start</font>**：起始位点；
+- **<font face="Times New Roman">End</font>**：终止位点；
+- **<font face="Times New Roman">Strand</font>**：正负链；
+- **<font face="Times New Roman">Isoforms</font>**：转录本条数。
+
+
+**新转录本预测**：根据转录本与参考基因组的<font face="Times New Roman">mapping</font>结果，将与参考基因组<font face="Times New Roman">gtf</font>文件中转录本结构不同的转录本定义为新转录本
+
+<p class='mark'>表<font face="Times New Roman">4.4.3.2 </font> 新转录本预测结果统计</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/NovoTranscript.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">GeneID</font>**：基因<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">IsoformID</font>**：转录本<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Chromosome</font>**：染色体<font face="Times New Roman">ID</font>；
+- **<font face="Times New Roman">Start</font>**：起始位点；
+- **<font face="Times New Roman">End</font>**：终止位点；
+- **<font face="Times New Roman">Strand</font>**：正负链；
+- **<font face="Times New Roman">Exon_number</font>**：外显子个数。
+
+
+
+### 新基因数据库注释
+
+&emsp;&emsp;为了研究新基因的注释信息，将新基因进行七大数据库（<font face="Times New Roman">NR，NT，Pfam，KOG/COG，SwissProt，KEGG，GO</font>）的功能注释。 统计结果如下图所示。
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/Novelgene/","*.anno.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgeneanno',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/Novelgene/","*.Anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.Anno.png"="","src/images/Gene_structure/Novelgene//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.4.1 </font>七大数据库注释结果统计图</p>
+
+- **<font face="Times New Roman">NR</font>**：NR数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">SwissProt</font>**：SwissProt数据库注释成功的转录本数目；
+- **<font face="Times New Roman">KEGG</font>**：KEGG数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">KOG</font>**：KOG/COG数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">GO</font>**：GO数据库注释成功的<font face="Times New Roman">Gene</font>数目
+- **<font face="Times New Roman">NT</font>**：NT数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">Pfam</font>**：Pfam数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">All in Databases</font>**：在所有数据库中均注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">One in Databases</font>**：至少有一个数据库注释成功的<font face="Times New Roman">Gene</font>数目；
+- **<font face="Times New Roman">Total Annotation</font>**：所有<font face="Times New Roman">Gene</font>数目。
+
+#### <font face="Times New Roman">NR</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">NR</font>全称为<font face="Times New Roman">Non-Redundant Protein Database</font>，是一个非冗余的蛋白质数据库，由<font face="Times New Roman">NCBI</font>创建并维护，其特点在于内容比较全面，同时注释结果中会包含有物种信息，可作物种分类用。通过与<font face="Times New Roman">NR</font>数据库进行比对注释，可以获取本物种基因序列与近缘物种基因序列的相似性以及本物种基因的功能信息。统计注释到的物种及基因数目，其统计结果如下图所示:
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/Novelgene/","*.novelGene.nr.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgenenranno',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/Novelgene/","*.nr.anno.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.nr.anno.png"="","src/images/Gene_structure/Novelgene//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.4.2 NR</font>数据库注释统计图</p>
+<p class="mark">说明：横坐标表示物种<font face="Times New Roman">ID</font>，纵坐标表示注释上的基因个数。</p>
+
+#### <font face="Times New Roman">GO</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">GO</font>的全称是<font face="Times New Roman">Gene Ontology</font>，是一套国际标准化的基因功能描述的分类系统。<font face="Times New Roman">GO</font>分为三大类：<font face="Times New Roman">1）</font>细胞组分(<font face="Times New Roman">Cellular Component</font>)：用于描述亚细胞结构、位置和大分子复合物，如核仁、端粒和识别起始的复合物；<font face="Times New Roman">2）</font>分子功能(<font face="Times New Roman">Molecular Function</font>)：用于描述基因、基因产物个体的功能，如与碳水化合物结合或 <font face="Times New Roman">ATP</font> 水解酶活性等；<font face="Times New Roman">3）</font>生物过程(<font face="Times New Roman">Biological Process</font>)：用来描述基因编码的产物所参与的生物过程，如有丝分裂或嘌呤代谢等。 对基因进行<font face="Times New Roman">GO</font>注释之后，将注释成功的基因按照<font face="Times New Roman">GO</font>三个大类的下一层级进行分类，结果见图下图:
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/Novelgene/","*.GO_classification_bar.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='NovelgeneGO',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/Novelgene/","*.GO_classification_bar.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.GO_classification_bar.png"="","src/images/Gene_structure/Novelgene//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.4.3 GO</font>数据库注释统计图</p>
+<p class="mark">说明： 横坐标为<font face="Times New Roman">GO</font>三个大类的下一层级的<font face="Times New Roman">GO term</font>，纵坐标为注释到该<font face="Times New Roman">term</font>下(包括该<font face="Times New Roman">term</font>的子<font face="Times New Roman">term</font>)的基因个数。<font face="Times New Roman">3</font>种不同分类表示<font face="Times New Roman">Go term</font>的三种基本分类(从左往右依次为生物学过程，细胞成分，分子功能)。</p>
+
+#### <font face="Times New Roman">KOG/COG</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">KOG/COG</font>，全称是<font face="Times New Roman">Cluster of Orthologous Groups of proteins</font>，分为两类，一类是原核生物数据库，一般称为<font face="Times New Roman">COG</font>数据库；另一类是真核生物数据库，一般称为<font face="Times New Roman">KOG</font>数据库。该数据库由<font face="Times New Roman">NCBI</font>创建并维护，根据细菌、藻类和真核生物完整基因组的编码蛋白系统进化关系分类构建而成。通过比对将某个蛋白序列注释到某一个<font face="Times New Roman">KOG/COG</font>中，由直系同源序列构成，从而可以推测该序列的功能。<font face="Times New Roman">KOG/COG</font>数据库按照功能一共可以分为二十六类([详见](http://www.ncbi.nlm.nih.gov/COG/)，<font face="Times New Roman">KOG/COG</font>数据库注释结果如下图所示:
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/Novelgene/","*.KOG.class.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='NovelgeneKOG',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/Novelgene/","*.KOG.class.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.KOG.class.png"="","src/images/Gene_structure/Novelgene//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.4.4 KOG/COG</font>数据库注释统计图</p>
+<p class="mark">说明： 横坐标为<font face="Times New Roman">KOG/COG</font>的<font face="Times New Roman">26</font>个<font face="Times New Roman">group</font>的名称，纵坐标为注释到该<font face="Times New Roman">group</font>下的基因个数占被注释上的基因总数的比例</p>
+
+#### <font face="Times New Roman">KEGG</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">KEGG</font>全称为<font face="Times New Roman">Kyoto Encyclopedia of Genes and Genomes</font>。系统分析基因产物和化合物在细胞中的代谢途径以及这些基因产物的功能的数据库。它整合了基因组、化学分子和生化系统等方面的数据，包括代谢通路(<font face="Times New Roman">KEGG PATHWAY</font>)、药物(<font face="Times New Roman">KEGG DRUG</font>)、疾病(<font face="Times New Roman">KEGG DISEASE</font>)、功能模型(<font face="Times New Roman">KEGG MODULE</font>)、基因序列(<font face="Times New Roman">KEGG GENES</font>)及基因组(<font face="Times New Roman">KEGG GENOME</font>)等等。<font face="Times New Roman">KO(KEGG ORTHOLOG)</font>系统将各个<font face="Times New Roman">KEGG</font>注释系统联系在一起，<font face="Times New Roman">KEGG</font>已建立了一套完整<font face="Times New Roman">KO</font>注释的系统，可完成新测序物种的基因组或转录组的功能注释。[详见](http://www.genome.jp/kegg/)。 对基因做<font face="Times New Roman">KO</font>注释后，可根据它们参与的<font face="Times New Roman">KEGG</font>代谢通路进行分类，结果如下图所示:
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/Novelgene","*.consensus.kegg.num.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='Novelgenekegg',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/Novelgene/","*.consensus.kegg.num.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.consensus.kegg.num.png"="","src/images/Gene_structure/Novelgene//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.4.5 </font>基因功能注释<font face="Times New Roman">KEGG</font>代谢通路分类图</p>
+<p class="mark">说明：条形图上的数字代表注释上的基因数目；其余一个坐标轴是数据库中 <font face="Times New Roman">level1</font> 各功能类的代码，代码的解释见对应的图例说明。</p>
+
+#### <font face="Times New Roman">Pfam</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">Pfam</font>是一个被广泛使用的蛋白家族数据库，包括超过<font face="Times New Roman">13000</font>个手工确定的蛋白家族，[详见](http://pfam.xfam.org/)。该数据库包含两个数据库，一个是高质量、经确定的<font face="Times New Roman">Pfam-A</font>数据库，另一个是根据<font face="Times New Roman">ADDA</font>算法自动注释的<font face="Times New Roman">Pfam-B</font>数据库，是对<font face="Times New Roman">Pfam-A</font>的补充。将数据同时在<font face="Times New Roman">Pfam-A</font>数据库和<font face="Times New Roman">Pfam-B</font>数据库进行注释，得到注释结果。
+
+
+#### <font face="Times New Roman">SwissProt</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">SwissProt</font>数据库包含非冗余蛋白质序列数据库，提供一个高水平的注释结果，例如一个蛋白质功能、其域结构、翻译后修饰、变异等的描述。[详见](http://www.ebi.ac.uk/uniprot/)。
+
+
+
+#### <font face="Times New Roman">NT</font>数据库注释
+
+&emsp;&emsp;<font face="Times New Roman">NCBI</font>官方的核酸序列数据库，包括了<font face="Times New Roman">GenBank，EMBL</font>和<font face="Times New Roman">DDBJ</font>的核酸序列，将数据与数据库比对注释，注释结果详见结果文件。
+
+
+### 转录因子分析
+
+&emsp;&emsp;动物转录因子鉴定使用动物转录因子<sup>[4]</sup>数据库——<font face="Times New Roman">animalTFDB 2.0</font>。对于数据库中有收录的物种，如果是<font face="Times New Roman">Ensembl geneid</font>则直接筛选转录因子，对于非<font face="Times New Roman">Ensembl geneid</font>的基因，则通过和数据库中该物种的已知转录因子蛋白序列进行<font face="Times New Roman">BLASTX</font>筛选；对于未被数据库收录的物种，则根据转录因子家族的<font face="Times New Roman">pfam</font>文件，利用<font face="Times New Roman">hmmsearch</font>进行鉴定。
+
+<p class='mark'>表<font face="Times New Roman">4.4.5.1 </font> 动物转录因子统计结果</p>
+
+```{r }
+library(DT)
+data <- read.delim('file/TF.stat.xls',sep='\t',header=T)
+datatable(data,rownames=FALSE,extensions=c('KeyTable','Buttons','FixedColumns'),options=list(keys=T,scrollX=T,dom = 'Bfrtip',buttons = list('copy', 'print', list(extend = 'collection',buttons = c('csv', 'excel', 'pdf'),text = 'Download')),initComplete = JS("function(settings, json) {","$(this.api().table().header()).css({'background-color':'#4C9102','color': 'white'});","}")),class='display')
+```
+
+<p class='mark'>注：我们对该表格设置了<font face="Times New Roman">Copy/Print/Download</font>以及<font face="Times New Roman">Search</font>功能，点击<font face="Times New Roman">Copy</font>可以复制表格中数据，用户可以任意新建<font face="Times New Roman">excel</font>或文本文档，可以将数据粘贴其中，并保留原有的行和列的格式；点击<font face="Times New Roman">Print</font>则可以打印表格中数据（链接打印机的情况下）；点击<font face="Times New Roman">Download</font>可以以<font face="Times New Roman">CSV、Excel、PDF</font>的三种格式下载表格中数据。在<font face="Times New Roman">Search</font>方框中输入指定信息，则会在下方表格中显示包含该信息的所有内容。以下表格中涉及的<font face="Times New Roman">Copy/Print/Search</font>功能与此处相同。</p>
+
+- **<font face="Times New Roman">Gene.id</font>**：转录因子<font face="Times New Roman">ID</font>，前半部分为与该转录因子结合的<font face="Times New Roman">geneID</font>；
+- **<font face="Times New Roman">Family</font>**：转录因子的家族名称。
+
+&emsp;&emsp;将注释到转录本数目最多的前30个转录因子家族进行柱形图展示，分析结果如下：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/","*.TF.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='GeneStructureTF',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/","*.TF.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.TF.png"="","src/images/Gene_structure//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.5.1 </font>转录因子分析：横坐标（不同的转录因子家族）；纵坐标（<font face="Times New Roman">TF</font>数目）</p>
+
+
+### <font face="Times New Roman">LncRNA</font>分析
+
+&emsp;&emsp;**<font face="Times New Roman">LncRNA</font>(长链非编码<font face="Times New Roman">RNA</font>)**：是一类转录本长度超过<font face="Times New Roman">200nt</font>，不编码蛋白质的<font face="Times New Roman">RNA</font>分子。由于建库原理的限制，我们只能获得含有<font face="Times New Roman">polyA</font>尾的<font face="Times New Roman">lncRNA</font>。我们使用<font face="Times New Roman">CNCI<sup>[5]</sup>、PLEK<sup>[6]</sup>、CPC<sup>[7]</sup></font>软件以及<font face="Times New Roman">Pfam<sup>[8]</sup></font>数据库对<font face="Times New Roman">ONT</font>测序数据进行编码潜能预测，并将最终得到的<font face="Times New Roman">LncRNA</font>进行后续分析。
+
+&emsp;&emsp;LncRNA分析步骤如下：
+
+1. <font face="Times New Roman">PLEK、CNCI</font>两种软件根据转录本的序列特征，进行编码潜能预测，<font face="Times New Roman">PLEK</font>支持向量机的分类器，利用优化的<font face="Times New Roman">K-mer</font>方法，构建最佳的分类器来评估编码潜能，适用于缺乏高质量基因组序列和注释信息的物种，而<font face="Times New Roman">CNCI</font>根据相邻三核苷酸的频谱有效地区分编码和非编码的序列，可以有效地对不完整的转录本和反义转录本进行编码潜能预测，为了精准的预测<font face="Times New Roman">lncRNA</font>，分别使用<font face="Times New Roman">PLEK、CNCI</font>两种软件预测转录本的编码潜能；
+
+2. 经<font face="Times New Roman">PLEK、CNCI</font>两种软件预测得到的转录本序列再使用<font face="Times New Roman">CPC</font>软件将转录本与已知蛋白数据库做<font face="Times New Roman">BLAST</font>比对，<font face="Times New Roman">CPC</font>依据转录本各个编码框的生物学序列特征，通过支持向量机的分类器来评估转录本的编码潜能；
+
+3. 将经过<font face="Times New Roman">PLEK、CNCI</font>和<font face="Times New Roman">CPC</font>软件预测得到的转录本序列与<font face="Times New Roman">Pfam-A、Pfam-B</font>数据库做<font face="Times New Roman">hmmscan</font>的同源搜索，<font face="Times New Roman">Pfam-A</font>数据库记录了大部分已知蛋白的高质量的结构域，<font face="Times New Roman">Pfam-B</font>数据库则更加全面的覆盖了结构域家族，经数据库比对后更精确的预测其编码潜能，最终得到<font face="Times New Roman">lncRNA</font>序列。
+
+&emsp;&emsp;LncRNA预测流程如下：
+
+<img class="normal1" style="width:40%;" src="src/LncRNA_method.png">
+<p class="mark">图<font face="Times New Roman">4.8.1 LncRNA</font> 预测流程图</p>
+
+#### <font face="Times New Roman">LncRNA</font>预测情况
+
+&emsp;&emsp;统计各软件预测为<font face="Times New Roman">noncoding</font>的转录本条数画成维恩图，直观的展示各个方法预测出的<font face="Times New Roman">noncoding</font>转录本共有和特有的数目，为保证预测结果准确性，最终选取各软件共有预测结果进行后续分析。维恩图结果展示如下：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/lnc/","*.venn.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncVenn',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/lnc/","*.venn.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.venn.png"="","src/images/Gene_structure/lnc//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+<p class='mark'>图<font face="Times New Roman">4.4.6.1 LncRNA</font>预测结果维恩图</p>
+
+#### <font face="Times New Roman">LncRNA</font> 分类情况
+
+&emsp;&emsp;经过筛选后依据在基因组的位置对最终得到<font face="Times New Roman">lncRNA</font>进行分类，并对占比情况进行展示（我们主要针对<font face="Times New Roman">LincRNA</font>：基因间区； <font face="Times New Roman">Antisense_lncRNA</font>： 反义链；<font face="Times New Roman">Sense_intronic lncRNA</font>：基因内内含子区；<font face="Times New Roman">Sense_overlaping</font>：基因内与外显子有重叠；四种类型的<font face="Times New Roman">lncRNA<sup>[9]</sup></font>进行统计）。饼图结果展示如下：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/lnc/","*.lncRNA.3dpie.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncClassification',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/lnc/","*.lncRNA_classification.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.lncRNA_classification.png"="","src/images/Gene_structure/lnc//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.6.2 LncRNA</font>分类结果统计图</p>
+
+
+#### <font face="Times New Roman">LncRNA</font> 与 <font face="Times New Roman">mRNA exon</font> 数目比较
+
+&emsp;&emsp;对<font face="Times New Roman">mRNA、Annotated_lncRNA</font>与预测出的<font face="Times New Roman">Novel_lncRNA</font>中，含有的外显子数量进行比较，结果如图所示：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/lnc/","*.isoform_exon.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncIsoformExon',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/lnc/","*.isoform_exon.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.isoform_exon.png"="","src/images/Gene_structure/lnc//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+
+```
+
+<p class='mark'>图<font face="Times New Roman">4.4.6.3 LncRNA与mRNA</font>包含外显子数量结果图</p>
+<p class="mark">说明：横坐标为外显子数目，纵坐标为外显子数目对应<font face="Times New Roman">lncRNA</font>所占的比例。</p>
+
+
+#### <font face="Times New Roman">LncRNA</font> 与 <font face="Times New Roman">mRNA exon</font> 长度比较分析
+
+&emsp;&emsp;将<font face="Times New Roman">mRNA、Annotated_lncRNA</font>与预测出的<font face="Times New Roman">Novel_lncRNA</font>做长度分布密度图，结果如图所示：
+
+```{r }
+#library(slickR)
+#state_plots <- list.files("src/images/Gene_structure/lnc/","*.isoform_exon.png",full.names=TRUE)
+#slickR(obj=state_plots,slideId='LncIsoformExon',height=450,width='95%') + settings(dots=F)
+
+library(stringr)
+library(bsselectR)
+
+state_plots <- paste0(list.files("src/images/Gene_structure/lnc/","*.length.density.png",full.names=TRUE))
+names(state_plots) <- str_replace_all(state_plots,c("\\.length.density.png"="","src/images/Gene_structure/lnc//"=""))
+bsselect(state_plots,type="img",height='40%',width='60%',live_search=TRUE,show_tick=TRUE,style='btn-success')
+
+```
+<p class='mark'>图<font face="Times New Roman">4.4.6.4 LncRNA与mRNA</font>长度分布图</p>
+
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/logo.png"/>
+<h6 style="text-align:right">北京诺禾致源科技股份有限公司</h6>
+<hr/>
+</p>
