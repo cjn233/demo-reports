@@ -1,0 +1,355 @@
+---
+title: <center>10x Single Cell Flex Gene Expression Analysis Report (Novogene)</center>
+output:
+  html_document:
+    css: css/styles.css
+    df_print: paged
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: cerulean
+    fig_width: 3
+    fig_height: 2
+    fig_caption: true
+    includes:
+      in_header: header.html
+---
+<style type="text/css">
+}
+h1.title {
+  font-size: 38px;
+}
+h1 { /* Header 1 */
+  font-size: 28px;
+}
+h2 { /* Header 2 */
+    font-size: 24px;
+
+}
+h3 { /* Header 3 */
+  font-size: 20px;
+
+}
+
+</style>
+
+
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('QC-Report/pro_id_name_time.txt',sep='\t',header=F)
+header <-c('Contract Information','Contract Content')
+names(data) <- header
+kable(data, "html") %>%
+kable_styling(bootstrap_options = c("striped", "hover", "condensed"))
+```
+#**Experimental Workflow**
+***
+
+10x GEM-X Flex Gene Expression leverages specialized fixation chemistry to "lock in" the RNA expression state of prepared single-cell or single-nucleus suspensions. Fixed samples can be stored for up to one week at 4 °C or up to 12 months at -80 °C. After fixation, gene-specific probes are hybridized to the RNA; each probe carries a unique Probe Barcode that enables sample multiplexing of up to 16 samples in one reaction. The pooled material is then processed on the 10x Chromium instrument for GEM generation, library construction, sequencing, and downstream data analysis. To ensure accurate and reliable data from the very start, Novogene enforces rigorous quality checkpoints at every production step, ensuring high-quality results. The overall 10x GEM-X  Flex Gene Expression workflow is illustrated below: 
+
+
+<img class="normal" src="src/images/flex_workflow.png">
+
+<p>
+<br/>
+<img class="logo" align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+
+##**Sample Fixation**
+***
+
+After fresh samples are collected, prepare single-cell or single-nucleus suspensions. The exact procedure varies by sample type; if you prepare the suspension yourself, refer to the 10x Genomics protocol [CG000782 Fixation of Cells & Nuclei for GEM-X Flex Gene Expression](https://www.10xgenomics.com/support/flex-gene-expression/documentation/steps/sample-prep/fixation-of-cells-and-nuclei-for-gem-x-flex-gene-expression). Once the suspension is ready, fix and store the cells or nuclei using the 10x Genomics Sample Preparation Kit. Fixed samples can be stored at 4 °C for up to one week, or at -80 °C for up to 12 months. 
+For FFPE samples, additional fixation is not required',follow the 10x Genomics protocol [CG000784 Sample Preparation from FFPE Tissue Sections for GEM-X Flex Gene Expression](https://www.10xgenomics.com/support/flex-gene-expression/documentation/steps/sample-prep/sample-preparation-from-ffpe-tissue-sections-for-gem-x-flex-gene-expression) for processing.
+
+
+##**Probe Hybridization**
+***
+
+Single cell Flex gene expression technology captures target genes with two sequence-specific probes. One probe (RHS) carries a synthetic Partial Capture Sequence 1 that enables capture by the oligonucleotide on the Gel Bead. The other probe (LHS) contains a Partial Read 2S sequence for downstream library construction and sequencing (see the Figure below). To support single-cell transcriptomic studies, 10x Genomics provides species-specific probe sets designed for  human and mouse transcriptomes.
+
+<img class="normal" src="src/images/hybridization.png">
+
+##**Capture & Library Construction**
+***
+
+Following probe incubation, the cell or nucleus suspension is washed, pooled (if multiplexing), and adjusted to the appropriate concentration. The suspension is then loaded onto the GEM-X FX chip according to the target cell count. After confirming normal GEM formation, the GEMs are transferred to PCR tubes for reverse transcription and subsequent library construction. Libraries that pass quality control are subsequently sequenced.
+
+
+##**Sequencing**
+***
+
+Single-cell Flex gene-expression libraries are sequenced on Illumina HiSeq or NovaSeq platforms using a 2 x 150 bp paired-end (PE150) strategy. We recommend a minimum of 10,000 read pairs per cell and can capture up to 20,000 cells per sample. A single library can be multiplexed with up to 16 samples, for a maximum of 32,000 cells per library.
+
+
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+
+#**Bioinformatics Pipeline**
+***
+
+After obtaining the raw sequencing reads (Sequenced Reads), the following bioinformatics workflow is applied. The core of single-cell RNA-seq analysis is cell clustering and identification of differentially expressed genes (DEGs) among subpopulations. We use the official 10x software Cell Ranger for cell typing and differential analysis, followed by functional-enrichment analyses of the DEGs to characterize the functional features of each subpopulation. In addition to the Cell Ranger results, basic analyses generated by the third-party tool Seurat are also provided. 
+Novogene's Single-Cell Division is committed to advanced data mining, providing multi-dimentional insights into biology at single-cell resolution. Upon request, we ca offer customized analyses, including cell annotation, cell-cell communication, trajectory inference, and gene-regulatory network reconstruction. (*Please note: custom analyses are not included in the standard report and must be specified as additional requirement.)
+
+
+<img  class="small3"  src="src/images/flex_pipeline.png"  >
+
+
+
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+
+#**Quality Control Analysis**
+
+##**Description of Raw Sequencing Data**
+***
+
+Raw image files generated by high-throughput sequencing (e.g., Illumina HiSeq PE150) are converted into sequencing reads (Sequenced Reads) through base calling (using CASAVA), and then stored in FASTQ format. FASTQ is a common text format for storing biological sequences along with their corresponding quality scores. Taking Illumina HiSeq PE150 data as an example, both paired-end reads are 150 bp in length. In the 10x Flex gene expression library, Read 1 (Read1T) contains a 28 bp cell barcode and UMI (unique molecular identifier) at the beginning, which is crucial for identifying which cell a given Read 2 originates from. The bases following the first 28 bp in Read1T are non-informative, whereas all bases in Read 2 (Read2S) are valid and include the ligated probe insert sequence, a constant region, and an 8 bp Probe Barcode used to identify which probe set was used in sample hybridization .
+Each read in a FASTQ file is represented by four descriptive lines, as shown below:
+```
+    @ST-E00310:278:HF3GJALXX:5:1101:6745:1924 1:N:0:ACGCTCGA  
+    TTTGGGCCCTTGGCAATGAATGTTGCCACCACTGTTCTGGGTGCAGAGGGGAAATGG
+    +  
+    AA<-FJFJ7J<JJFFJJFJJJ<FJJJJJJJJFJJJJFJJJJJAFJ7FJJJJ  
+    @ST-E00310:278:HF3GJALXX:5:1101:6908:1924 1:N:0:ACGCTCGA  
+```
+(1) Line 1: the at sign (@) followed by sequence identifiers and optional description info (such as FASTA title line).
+(2) Line 2: base sequences (raw read, A, G, C, and T).
+(3) Line 3: the plus sign (+) optionally followed by the same Illumina sequence identifiers and description information as Line 1.
+(4) Line 4: the quality values for each base, corresponding to the data in Line 2.
+
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+
+##**Raw Data Quality Assessment**
+***
+
+High-throughput sequencing generates vast amounts of data, and obtaining high-quality, analyzable reads from this raw output forms the foundation of downstream bioinformatics. Therefore, quality control (QC) of the data immediately after sequencing is an essential first step in any analysis pipeline. FastQC is the most widely used tool for this purpose, providing basic statistics on the quality of raw reads. Raw reads are named according to their source sample, with suffixes "-1, 2, 3, 4 …" to reflect distinct indexes, lanes, or sequencing runs; "R1" and "R2" denote read 1 and read 2 of each paired-end fragment. The quality of these data directly influences the reliability of all subsequent analyses. A summary of quality metrics and yield statistics for the raw reads is provided in the table below: 
+
+
+```{r echo=FALSE}
+library(knitr)
+library(DT)
+data <- read.delim('QC-Report/dataTable.txt',sep='\t',header=T)
+datatable(data,rownames = FALSE,fillContainer=TRUE)
+#kable(data, "html") %>%
+#kable_styling() %>%
+#scroll_box(width = "810px",height = "200px")
+```
+<p class="tremark">
+(1) LibraryID: Library identifier<br />
+(2) Sample name: Sample designation<br /> 
+(3) Raw Reads: Number of read pairs in the raw data<br />
+(4) Raw Bases(G): Total base count in gigabases<br />
+(5) Q20(%): Percentage of bases with Phred score ≥ 20<br />
+(6) Q30(%): Percentage of bases with Phred score ≥ 30<br />
+(7) GC Content(%): Percentage of G and C bases among all four nucleotides in the raw reads
+</p>
+
+
+<p class="paragraph"><b>fastQC QC-Report:</b><a href="QC-Report/QC.html" title="Click to open" target="_blank">QC-Report.html</a></p>
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>##**Data Statistics(Cell Ranger)**
+***
+
+Flex gene-expression data were processed with Cell Ranger 7.0, the official software suite provided by 10x Genomics. Its algorithm closely mirrors the standard gene-expression workflow; when multiple samples are pooled in a single library, Cell Ranger uses the Probe Barcode to demultiplex individual samples. The software aligns FASTQ reads to a probe reference set, performs UMI and cell counting, and ultimately produces a cell-by-gene expression matrix.
+
+**(1) Probe Alignment**
+
+The Flex gene-expression assay employs multiple probe pairs for every human or mouse gene, with each pair designed to be complementary to its target transcript. Cell Ranger maps the hybridized probe pairs against the probe reference set,  thereby assigning reads to the corresponding genes. For genes targeted by more than one probe pair, the UMI counts from all probe pairs specific to that gene are summed and reported as the final UMI count for that gene in the feature-barcode matrix. For a detailed description of the algorithm, please refer to the [10x Genomics official documentation](https://www.10xgenomics.com/support/software/cell-ranger/latest/algorithms-overview/cr-flex-frp-algorithm).
+
+**(2) Cell Calling**
+
+Cell Ranger demultiplexes reads by their cell barcodes, filtering and retaining only those that originate from true cells. It reports the number of recovered cells, the reads per cell, and the number of genes detected per cell. By default, Cell Ranger specifies an *expected* cell count (N), originally set to 3,000. Starting with version 7.0, Cell Ranger instead uses the OrdMag algorithm to estimate the optimal *N* automatically. Barcodes are ranked by descending total UMI count; the 99th percentile of the top N UMI counts is taken as the maximum estimated UMI count (*m*). Barcodes whose UMI counts exceed *m*/10 are classified as cells.
+
+Beginning with Cell Ranger 3.0, an improved cell-calling algorithm was introduced to better recover low-RNA-content cells, especially when they are mixed with high-RNA-content populations. The procedure proceeds in two steps: 1. The method above is used to identify high-RNA barcodes (cells). 2. A cohort of barcodes with very low UMI counts—likely "empty" GEM partitions—is selected to build a background RNA profile model. Simple Good-Turing smoothing is applied to estimate non-zero probabilities for genes that are unobserved in this empty-GEM set. Finally, barcodes not called as cells in step 1 are compared against this background model; those whose RNA profiles deviate significantly from the background are counted as additional low-RNA cells.
+
+Basic downstream analysis with Cell Ranger yields: the estimated number of cells per sample, the number of genes detected, summary sequencing metrics, and alignment statistics to the transcriptome. The per-sample results are tabulated below:
+
+<p></p>
+```{r echo=FALSE}
+#library(knitr)
+library(DT)
+data <- read.delim('src/file/all_metrics_summary2.txt',sep='\t',header=T,row.names=NULL)
+data <- t(data)
+colnames(data)<-data[1,]
+source("/TJPROJ5/SC/pipeline/10X_RNA/pipeline2.1/lib/00.Commbin/mydatatable.r")
+mydatatable(data,width = 800,height =550,fillContainer = TRUE )
+#datatable(data,fillContainer = TRUE)
+#kable(data, "html") %>%
+#kable_styling() %>%
+#scroll_box(width = "810px",height = "150px")
+```
+<p></p>
+<p class="tremark">
+Sample_Name: Sample identifier<br />
+Cells: Estimated number of cells in the sample<br />
+Confidently mapped reads in cells: Proportion of reads that map confidently to the transcriptome within called cells<br />
+Median UMI counts per cell: Median number of UMI counts per cell<br />
+Median genes per cell: Median number of genes detected per cell<br />
+Median reads per cell: Median number of reads assigned to each cell, derived from total sequencing output and cell count<br />
+Number of reads from cells called from this sample: Total reads used for cell calling in this sample<br />
+Reads confidently mapped to probe set: Proportion of reads that map uniquely to the probe set<br />
+Reads mapped to probe set: Proportion of reads that map to the probe set<br />
+Total genes detected: Total number of genes identified<br />
+
+</p>
+
+Cell Ranger web report available via the hyperlink below:
+<p class="paragraph">F25_1594_2:<a href="src/file/Summary/F25_1594_2_web_summary.html" target="_blank">F25_1594_2_web_summary.html</a></p>
+<p>
+<p class="paragraph">F25_1594_3:<a href="src/file/Summary/F25_1594_3_web_summary.html" target="_blank">F25_1594_3_web_summary.html</a></p>
+<p>
+<p class="paragraph">F25_1594_5:<a href="src/file/Summary/F25_1594_5_web_summary.html" target="_blank">F25_1594_5_web_summary.html</a></p>
+<p>
+<p class="paragraph">F25_1594_22:<a href="src/file/Summary/F25_1594_22_web_summary.html" target="_blank">F25_1594_22_web_summary.html</a></p>
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+#**Data-mining recommendations**
+***
+
+Single-cell RNA sequencing (scRNA-seq) profiles gene expression at the single cell level, overcoming the limitations of bulk tissue sequencing—namely, the inability to capture inter-cellular heterogeneity or the impossibility of working with very limited sample amounts. This technology opens new avenues for dissecting the behavior and mechanisms of individual plant and animal cells, and it provides powerful new tools for understanding genetics, development, and disease. To address the data-mining needs of your project, we offer the following recommendations based on the analytical results:
+
+
+##**Cell classification and definition**
+***
+
+###**Definition of Clustering and Classification**
+
+Clustering (based on a distance matrix) is the process of grouping similar objects together while separating dissimilar ones into distinct classes. Unlike classification, clustering is typically an unsupervised approach, whereas classification learns rules from labeled samples to assign categories. In other words, when classifying we already know the object types and extract relevant features to assign labels, whereas clustering merely groups similar objects without predefined categories.
+
+
+###**Clustering Methods**
+The primary focus is the outcome of cell clustering, i.e., the unsupervised partitioning of cells obtained with clustering algorithms. The Cell Ranger pipeline provided by 10x Genomics offers two complementary strategies—graph-based and K-means clustering—that together satisfy the exploratory and analytical needs of most scRNA-seq datasets. Our downstream analyses are therefore built on these Cell Ranger outputs, and we supply a step-by-step user guide for the interactive 10x browser Loupe Cell Browser so that you can explore the data in an intuitive point-and-click fashion. As single-cell transcriptomics evolves, numerous alternative clustering algorithms and packages have emerged. Should the Cell Ranger results deviate from your biological expectations, our advanced analysis module can re-cluster the data using methods such as those implemented in the [SC3](https://www.nature.com/articles/nmeth.4236) package.
+
+For integrative single-cell analyses spanning multiple samples, we can employ Seurat's CCA (canonical correlation analysis) to extract shared latent structures and perform joint dimensionality reduction. A persistent challenge in such multi-sample analyses is batch effects. Besides Seurat, tools like scran and SCONE can also be leveraged for batch correction. However, any correction procedure risks introducing false positives; thus, the choice of batch-effect mitigation strategy must be made with caution and tailored to each dataset.
+
+
+###**Cell Annotation**
+Current cell-type annotation still retains a degree of subjectivity owing to technological limitations. Three guiding principles should be followed:
+1. The cornerstone of cell definition is differentially expressed marker genes—"marker" and "differentially expressed" being equally important. Marker cell-type genes are those widely accepted in the field as reliable identifiers of a given cell type, while "differentially expressed" denotes genes whose expression is significantly different between the cluster of interest and all other clusters.
+2. Regardless of the clustering algorithm employed, the method that best supports biologically interpretable cell-type annotation should be preferred. We recommend prioritizing the Seurat clustering results for downstream annotation.
+3. Annotate hierarchically: start with broad cell classes (e.g., T cells, B cells) and then resolve finer subtypes. For example, within the T-cell compartment, further distinguish Naive, Memory, and other subsets. Re-clustering a major cell type can also be performed to refine subpopulations.
+Based on the three principles above, we recommend approaching cell-type annotation in two complementary ways: 1. Screen for marker genes within the differential-expression results; 2. Start with known marker genes and back-map them to their corresponding major cell populations. In short, cell-type definition remains one of the most challenging aspects of single-cell RNA-seq data analysis. It requires compiling an authoritative list of marker genes, iteratively integrating differential-expression evidence with these markers, and refining cluster labels until an optimal annotation is achieved. The R package SingleR, for example, can assist in this process by assigning cell types to each cluster based on similarity to reference expression profiles of known cell types.
+
+
+##**Pseudotime analysis**
+***
+
+Pseudotime (trajectory) analysis is well suited for studying developmental trajectories in developmental biology or for tracing state transitions of immune cells within the tumor microenvironment. It should be performed only after cell-type annotation is finalized and requires a predefined starting point, endpoint, or differentiation trajectory.
+Also termed cell-trajectory analysis, pseudotime inference reconstructs the differentiation path of cells during development or the evolutionary trajectory of cell subtypes, and is frequently used in developmental studies. The approach orders individual cells along an artificial time axis based on the expression patterns of key genes, thereby simulating the dynamic changes that occur as cells progress through development. [Monocle](http://cole-trapnell-lab.github.io/monocle-release/) is a widely adopted tool for such analyses: it computes cell-to-cell similarities, derives a minimum spanning tree, identifies the optimal path, and projects all other data points onto this path to generate the final cell-differentiation trajectory.
+
+
+##**Data Visualization**
+***
+
+We provide a step-by-step user guide for 10x Genomics's interactive single-cell browser, Loupe Cell Browser, so that you can freely visualize and explore your data without writing code. Cell Ranger outputs (`.cloupe` files) open directly in Loupe, displaying t-SNE/UMAP embeddings, clusters, and differential expression results. Beyond Loupe, scRNA-seq visualization is dominated by the R ecosystem—packages such as Seurat, Monocle, and ggplot2 remain the workhorses for custom plotting.
+Manifold-learning techniques are designed to reveal the intrinsic structure of complex data. Because scRNA-seq profiles are both high-dimensional and sparse, manifold algorithms are routinely used to project cells into a low-dimensional space while preserving local geometry. The classic choice is t-SNE; more recently, Uniform Manifold Approximation and Projection (UMAP) has gained favor for yielding cleaner, more interpretable cell clusters.
+Once cell types have been annotated, you can overlay receptor-ligand interactions onto the embedding to build network diagrams that illustrate inter-cellular communication within your sample.
+Single-cell transcriptomics is rapidly transforming studies in genetics, development, and disease. We look forward to partnering with you to uncover the secrets of life at single-cell resolution.
+
+
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
+
+#**Notes**
+***
+
+##**Results Directory Contents**
+To help you navigate the project outputs, we provide a comprehensive [results directory](src/DirectoryTree.html) with bilingual descriptions. All result files can be accessed through this annotated list.
+
+##**List of Analysis Software and Versions**
+
+```{r echo=FALSE}
+library(knitr)
+data <- read.delim('src/images/software_list.xls')
+kable(data,"html",align="c") %>%
+kable_styling(full_width=T) %>%
+column_spec(1,bold=T) %>%
+collapse_rows(columns=1:2)
+```
+
+
+##**Contact Us**
+Customer Service Hotline:400-658-1585 
+Operations Feedback Email:op-scrna@novogene.com
+
+
+##**References**
+
+* 1.Baglama, J. & Reichel, L. Augmented Implicitly Restarted Lanczos Bidiagonalization Methods. SIAM Journal on Scientific Computing 27, 19-42 (2005).
+
+* 2.Blondel, V. D., Guillaume, J.-L., Lambiotte, R. & Lefebvre, E. Fast unfolding of communities in large networks. Journal of Statistical Mechanics: Theory and Experiment 2008, (2008).
+
+* 3.Robinson, M. D. & Smyth, G. K. Small-Hbpc estimation of negative binomial dispersion, with applications to SAGE data. Biostatistics 9, 321-332 (2007). Link to edgeR source.
+
+* 4.Van der Maaten, L.J.P. Accelerating t-SNE using Tree-Based Algorithms. Journal of Machine Learning Research 15, 3221-3245 (2014).
+
+* 5.Yu, D., Huber, W. & Vitek, O. Shrinkage estimation of dispersion in Negative Binomial models for RNA-seq experiments with small Hbpc size. Bioinformatics 29, 1275-1282 (2013).
+
+* 6.Grace X.Y. Zheng1, Jessica M. Terry1 Massively parallel digital transcriptional profiling of single cells (2017).
+
+* 7.Dobin A, Davis C A, Schlesinger F, et al. STAR: ultrafast universal RNA-seq aligner[J]. Bioinformatics, 2013, 29(1): 15-21.
+
+* 8.Robinson M D, McCarthy D J, Smyth G K. edgeR: a Bioconductor package for differential expression analysis of digital gene expression data[J]. Bioinformatics, 2010, 26(1): 139-140.
+
+* 9.Lun AT, McCarthy DJ, Marioni JC. A step-by-step workflow for low-level analysis of single-cell RNA-seq data. Version 1\. F1000Res. 2016 Aug 31;5:2122.
+
+* 10.Risso D, Ngai J, Speed TP, Dudoit S. Normalization of RNA-seq data using factor analysis of control genes or samples. Nat Biotechnol. 2014 Sep;32(9):896-902.
+
+* 11.Xiaojie Qiu, Qi Mao, Ying Tang, Li Wang, Raghav Chawla, Hannah Pliner, Cole Trapnell. Reversed graph embedding resolves complex single-cell trajectories. Nature Methods volume 14, pages 979-982 (2017).
+
+* 12.Manu Setty, Michelle D Tadmor, Shlomit Reich-Zeliger, Omer Angel, Tomer Meir Salame, Pooja Kathail, Kristy Choi, Sean Bendall, Nir Friedman and Dana Pe'er. Wishbone identifies bifurcating developmental trajectories from single-cell data. Nature Biotechnology volume 34, pages 637-645 (2016)
+
+* 13.Gioele La Manno, Ruslan Soldatov, Amit Zeisel, Emelie Braun, Hannah Hochgerner, Viktor Petukhov, Katja Lidschreiber, Maria E. Kastriti, Peter Lönnerberg, Alessandro Furlan, Jean Fan, Lars E. Borm, Zehua Liu, David van Bruggen, Jimin Guo, Xiaoling He, Roger Barker, Erik Sundström, Gonçalo Castelo-Branco, Patrick Cramer, Igor Adameyko, Sten Linnarsson and Peter V. Kharchenko. RNA velocity of single cells. Nature volume 560, pages 494-498 (2018).
+
+* 14.Etienne Becht, Leland McInnes, John Healy, Charles-Antoine Dutertre, Immanuel W H Kwok, Lai Guan Ng, Florent Ginhoux and Evan W Newell. Dimensionality reduction for visualizing single-cell data using UMAP. Nature Biotechnology volume 37, pages 38-44 (2019).
+
+* 15.V ladimir Yu Kiselev, Kristina Kirschner, Michael T Schaub, Tallulah Andrews, Andrew Yiu, Tamir Chandra, Kedar N Natarajan, Wolf Reik, Mauricio Barahona, Anthony R Green & Martin Hemberg. SC3 - consensus clustering of single-cell RNA-Seq data. Nature Methods volume 14, pages 483-486 (2017).
+
+* 16.Daniel A. Skelly, Galen T. Squiers, Micheal A. McLellan, Mohan T. Bolisetty, Paul Robson, Nadia A. Rosenthal, Alexander R. Pinto. Single-cell transcriptional profiling reveals cellular diversity and inter-communicaiton in the mouse heart. Volume 22, Issue 3, pages 600-610 (2018).
+
+* 17.Zhang X , Lan Y , Xu J , et al. CellMarker: a manually curated resource of cell markers in human and mouse[J]. Nucleic Acids Research(2018).
+
+* 18.ManuPK, JinyanDu,Georgia L, et al. Analysis of Single-Cell RNA-Seq Identifies Cell-Cell Communication Associated with Tumor Characteristics. CellReport(2018).
+
+* 19.Geoffrey S,Jian S, Marcin T, et al. Optimal-Transport Analysis of Single-Cell Gene Expression Identifies Developmental Trajectories in Reprogramming. Cell (2019).
+
+* 20.Wolf, F. Alexander, P. Angerer, and F. J. Theis. SCANPY: large-scale single-cell gene expression data analysis. Genome Biology 19.1(2018).
+
+* 21.Christopher S McGinnis',Lyndsay M Murrow',Zev J Gartneret al:DoubletFinder: Doublet Detection  in  Single-Cell  RNASequencing  Data  Using  Artificial  Nearest  Neighbors.Cell Syst.2019.8(4):329-337.e4
+
+* 22.Wolock SL, Lopez R, Klein AM. Scrublet: Computational Identification of Cell Doublets in Single-Cell Transcriptomic Data. Cell Syst. 2019. 8(4):281-291.e9
+
+<p>
+<br/>
+<img class="logo"  align="left" src="src/images/logo.png"/>
+<h6 style="text-align:right">Novogene Co.,Ltd.</h6>
+<hr/>
+</p>
